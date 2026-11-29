@@ -55,7 +55,7 @@ def test_aggregate_repository_round_trip(tmp_path, two_night_order) -> None:
         unit.users.add(
             Customer(
                 user_id="customer-1",
-                name="山吹 太郎",
+                name="王小明",
                 phone="13800000000",
                 password_hash="hash",
                 is_active=True,
@@ -114,7 +114,7 @@ def test_operation_log_is_append_only(tmp_path) -> None:
         unit.users.add(
             Customer(
                 user_id="customer-1",
-                name="山吹 太郎",
+                name="王小明",
                 phone="13800000000",
                 password_hash="hash",
                 is_active=True,

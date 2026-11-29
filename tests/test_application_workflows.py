@@ -160,7 +160,7 @@ def build_harness(tmp_path) -> Harness:
             price=Money(Decimal("500")),
         )
     customer = auth.register_customer(
-        name="山吹 太郎",
+        name="王小明",
         phone="13800000000",
         password="customer-pass",
     )
@@ -214,7 +214,7 @@ def book(h: Harness, request_id: str = "request-1"):
             check_out=date(2026, 12, 3),
             guests=2,
             room_count=1,
-            contact_name="山吹 太郎",
+            contact_name="王小明",
             contact_phone="13800000000",
             expected_total=offer.total_price,
         ),
@@ -348,7 +348,7 @@ def test_booking_rejects_stale_price(tmp_path) -> None:
                 check_out=date(2026, 12, 3),
                 guests=2,
                 room_count=1,
-                contact_name="山吹 太郎",
+                contact_name="王小明",
                 contact_phone="13800000000",
                 expected_total=offer.total_price,
             ),
@@ -536,7 +536,7 @@ def test_one_room_race_only_creates_one_order(tmp_path) -> None:
         check_out=date(2026, 12, 3),
         guests=6,
         room_count=3,
-        contact_name="山吹 太郎",
+        contact_name="王小明",
         contact_phone="13800000000",
         expected_total=Money(Decimal("2400")),
     )

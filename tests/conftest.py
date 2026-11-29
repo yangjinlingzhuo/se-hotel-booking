@@ -24,7 +24,7 @@ def two_night_order() -> Order:
         room_count=2,
         check_in=date(2026, 12, 10),
         check_out=date(2026, 12, 12),
-        contact_name="山吹 太郎",
+        contact_name="王小明",
         contact_phone="13800000000",
         total_price=Money(Decimal("1300")),
         nights=(first_night, second_night),

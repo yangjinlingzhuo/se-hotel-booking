@@ -33,7 +33,7 @@ def test_demo_database_contains_expected_accounts_and_catalog(
         "orders": 0,
     }
     assert application.auth.login("13800000001", "Guest123!").name == (
-        "山吹太郎"
+        "王小明"
     )
     assert application.auth.login("13900000001", "Staff123!").hotel_id == (
         "hotel-yamabuki"

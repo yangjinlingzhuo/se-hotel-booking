@@ -32,8 +32,8 @@ DEMO_ACCOUNTS = (
     DemoAccount("admin", "13000000001", "Admin123!", "管理员"),
     DemoAccount("staff1", "13900000001", "Staff123!", "山吹庵员工"),
     DemoAccount("staff2", "13900000002", "Staff234!", "若叶家员工"),
-    DemoAccount("customer1", "13800000001", "Guest123!", "顾客一号"),
-    DemoAccount("customer2", "13800000002", "Guest234!", "顾客二号"),
+    DemoAccount("customer1", "13800000001", "Guest123!", "顾客王小明"),
+    DemoAccount("customer2", "13800000002", "Guest234!", "顾客李佳宁"),
 )
 
 
@@ -79,7 +79,7 @@ def _seed_users(
     unit.users.add(
         Customer(
             user_id="user-customer-1",
-            name="山吹太郎",
+            name="王小明",
             phone="13800000001",
             password_hash=hasher.hash("Guest123!"),
             is_active=True,
@@ -88,7 +88,7 @@ def _seed_users(
     unit.users.add(
         Customer(
             user_id="user-customer-2",
-            name="若叶花子",
+            name="李佳宁",
             phone="13800000002",
             password_hash=hasher.hash("Guest234!"),
             is_active=True,

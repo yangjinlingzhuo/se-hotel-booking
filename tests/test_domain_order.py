@@ -73,7 +73,7 @@ def test_total_must_equal_frozen_nightly_prices(
             room_count=2,
             check_in=two_night_order.check_in,
             check_out=two_night_order.check_out,
-            contact_name="山吹 太郎",
+            contact_name="王小明",
             contact_phone="13800000000",
             total_price=Money(Decimal("1")),
             nights=two_night_order.nights,

@@ -304,6 +304,13 @@ def test_change_request_replaces_shared_and_new_nights(tmp_path) -> None:
         ),
     )
     harness.changes.approve_request(harness.staff, request.change_request_id)
+    loaded = harness.orders.get_order(harness.customer, order.order_id)
+    assert loaded.check_in == date(2026, 12, 2)
+    assert loaded.check_out == date(2026, 12, 4)
+    assert [night.business_date for night in loaded.nights] == [
+        date(2026, 12, 2),
+        date(2026, 12, 3),
+    ]
     with harness.database.read_connection() as connection:
         rows = connection.execute(
             """

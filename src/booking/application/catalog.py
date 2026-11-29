@@ -111,6 +111,31 @@ class CatalogService:
             )
         return room_type
 
+    def list_hotels(self, city: str) -> tuple[Hotel, ...]:
+        with self._uow() as unit:
+            return unit.hotels.list_by_city(require_text(city, "city"))
+
+    def list_room_types(self, hotel_id: str) -> tuple[RoomType, ...]:
+        with self._uow() as unit:
+            if unit.hotels.get(hotel_id) is None:
+                raise NotFoundError("hotel not found")
+            return unit.room_types.list_by_hotel(hotel_id)
+
+    def inventory_range(
+        self,
+        actor: SessionContext,
+        room_type_id: str,
+        start: date,
+        end: date,
+    ) -> tuple[DailyInventory, ...]:
+        with self._uow() as unit:
+            room_type = self._require_room(unit.room_types, room_type_id)
+            AuthorizationPolicy.require_hotel_manager(
+                actor,
+                room_type.hotel_id,
+            )
+            return unit.inventory.list_range(room_type_id, start, end)
+
     def set_daily_price(
         self,
         actor: SessionContext,
@@ -211,6 +236,31 @@ class CatalogService:
                 reason=reason,
             )
         return ClosureImpact(hotel=hotel, affected_orders=affected)
+
+    def reopen_hotel(
+        self,
+        actor: SessionContext,
+        hotel_id: str,
+    ) -> Hotel:
+        with self._uow() as unit:
+            hotel = unit.hotels.get(hotel_id)
+            if hotel is None:
+                raise NotFoundError("hotel not found")
+            AuthorizationPolicy.require_hotel_manager(actor, hotel_id)
+            before = hotel.status.value
+            hotel.reopen()
+            unit.hotels.update(hotel)
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.SUSPEND_HOTEL,
+                target_type=TargetType.HOTEL,
+                target_id=hotel_id,
+                hotel_id=hotel_id,
+                before_status=before,
+                after_status=hotel.status.value,
+            )
+        return hotel
 
     @staticmethod
     def _require_room(

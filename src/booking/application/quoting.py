@@ -74,6 +74,7 @@ def quote_room(
         room_type_name=room_type.name,
         bed_type=room_type.bed_type,
         capacity=room_type.capacity,
+        room_count=room_count,
         available_rooms=min(row.available for row in inventory_rows),
         nightly_prices=nightly,
         total_price=total,

@@ -213,6 +213,19 @@ class ChangeService:
             )
         return request
 
+    def list_hotel_requests(
+        self,
+        staff: SessionContext,
+    ) -> tuple[ChangeRequest, ...]:
+        if staff.hotel_id is None:
+            raise ValueError("hotel staff account is required")
+        AuthorizationPolicy.require_staff_for_hotel(
+            staff,
+            staff.hotel_id,
+        )
+        with self._uow() as unit:
+            return unit.change_requests.list_by_hotel(staff.hotel_id)
+
     def expire_overdue(self, system_actor: SessionContext) -> int:
         AuthorizationPolicy.require_admin(system_actor)
         now = self._clock.now()

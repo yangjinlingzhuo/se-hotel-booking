@@ -36,8 +36,8 @@
 - 领域层的八个 UML 核心对象、订单七状态机和金额/日期值对象已落地。
 - SQLite 表结构、仓储端口、SQLite 仓储实现和 Unit of Work 已落地。
 - 登录、目录、查询报价、预订、履约、改期、统计和审计服务已落地。
-- 当前领域、数据库及应用流程测试共 30 个，全部通过。
-- 下一阶段实现顾客端、酒店工作台和管理员界面。
+- 当前领域、数据库、应用流程及演示数据测试共 31 个，全部通过。
+- 已提供 `main.py init-demo` 和 `main.py shell` 命令行验收入口。
 
 ## 代码架构
 
@@ -51,6 +51,16 @@ python -m pytest
 black --check src tests
 flake8 src tests
 ```
+
+## 命令行验收
+
+```bash
+python main.py init-demo --reset
+python main.py shell
+```
+
+演示账号、完整命令和经典操作场景见
+[`docs/implementation/命令行验收指南.md`](docs/implementation/命令行验收指南.md)。
 
 ## 开发约定
 

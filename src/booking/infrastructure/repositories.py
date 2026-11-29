@@ -486,6 +486,10 @@ class SqliteOrderRepository:
         return self._map_many(rows)
 
     def _replace_nights(self, order: Order) -> None:
+        self._connection.execute(
+            "DELETE FROM order_nights WHERE order_id = ?",
+            (order.order_id,),
+        )
         self._connection.executemany(
             """
             INSERT INTO order_nights(
@@ -655,7 +659,26 @@ class SqliteChangeRequestRepository:
             request for row in rows if (request := self._map(row)) is not None
         )
 
+    def list_by_hotel(self, hotel_id: str) -> tuple[ChangeRequest, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT cr.*
+            FROM change_requests AS cr
+            JOIN orders AS o ON o.order_id = cr.order_id
+            WHERE o.hotel_id = ?
+            ORDER BY cr.created_at DESC
+            """,
+            (hotel_id,),
+        ).fetchall()
+        return tuple(
+            request for row in rows if (request := self._map(row)) is not None
+        )
+
     def _replace_nights(self, request: ChangeRequest) -> None:
+        self._connection.execute(
+            "DELETE FROM change_request_nights WHERE change_request_id = ?",
+            (request.change_request_id,),
+        )
         self._connection.executemany(
             """
             INSERT INTO change_request_nights(

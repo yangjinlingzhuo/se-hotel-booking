@@ -18,6 +18,7 @@ class SessionContext:
     name: str
     role: UserRole
     hotel_id: str | None = None
+    phone: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +54,7 @@ class RoomOffer:
     room_type_name: str
     bed_type: str
     capacity: int
+    room_count: int
     available_rooms: int
     nightly_prices: tuple[NightlyOffer, ...]
     total_price: Money

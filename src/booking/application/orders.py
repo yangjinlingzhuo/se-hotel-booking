@@ -33,7 +33,11 @@ class OrderQueryService:
             AuthorizationPolicy.require_order_access(actor, order)
             return order
 
-    def list_orders(self, actor: SessionContext) -> tuple[Order, ...]:
+    def list_orders(
+        self,
+        actor: SessionContext,
+        hotel_id: str | None = None,
+    ) -> tuple[Order, ...]:
         with self._uow() as unit:
             if actor.hotel_id is not None:
                 AuthorizationPolicy.require_staff_for_hotel(
@@ -41,6 +45,9 @@ class OrderQueryService:
                     actor.hotel_id,
                 )
                 return unit.orders.list_by_hotel(actor.hotel_id)
+            if actor.role.value == "PLATFORM_ADMIN" and hotel_id:
+                AuthorizationPolicy.require_admin(actor)
+                return unit.orders.list_by_hotel(hotel_id)
             AuthorizationPolicy.require_customer(actor)
             return unit.orders.list_by_customer(actor.user_id)
 

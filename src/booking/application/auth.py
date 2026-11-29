@@ -132,4 +132,5 @@ class AuthService:
             name=user.name,
             role=UserRole(user.role),
             hotel_id=(user.hotel_id if isinstance(user, HotelStaff) else None),
+            phone=user.phone,
         )

@@ -1,0 +1,41 @@
+{
+  "task": "从杭州、2026-12-10 入住、2026-12-12 退房、2 人的条件完成一次查询和预订，并解释订单是否已被酒店确认。",
+  "participants": [
+    {
+      "participant_id": "P1",
+      "elapsed_seconds": null,
+      "completed": null,
+      "understood_status": null,
+      "received_guidance": null
+    },
+    {
+      "participant_id": "P2",
+      "elapsed_seconds": null,
+      "completed": null,
+      "understood_status": null,
+      "received_guidance": null
+    },
+    {
+      "participant_id": "P3",
+      "elapsed_seconds": null,
+      "completed": null,
+      "understood_status": null,
+      "received_guidance": null
+    },
+    {
+      "participant_id": "P4",
+      "elapsed_seconds": null,
+      "completed": null,
+      "understood_status": null,
+      "received_guidance": null
+    },
+    {
+      "participant_id": "P5",
+      "elapsed_seconds": null,
+      "completed": null,
+      "understood_status": null,
+      "received_guidance": null
+    }
+  ]
+}
+

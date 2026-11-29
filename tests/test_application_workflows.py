@@ -227,6 +227,30 @@ def book(h: Harness, request_id: str = "request-1"):
     )
 
 
+def book_specific_room(
+    h: Harness,
+    room_type_id: str,
+    request_id: str,
+):
+    offer = next(
+        item for item in make_search(h) if item.room_type_id == room_type_id
+    )
+    return h.booking.create_order(
+        h.customer,
+        BookingCommand(
+            request_id=request_id,
+            room_type_id=offer.room_type_id,
+            check_in=date(2026, 12, 1),
+            check_out=date(2026, 12, 3),
+            guests=2,
+            room_count=1,
+            contact_name=h.customer.name,
+            contact_phone=h.customer.phone,
+            expected_total=offer.total_price,
+        ),
+    )
+
+
 def test_authentication_and_search_use_real_services(tmp_path) -> None:
     harness = build_harness(tmp_path)
     session = harness.auth.login("13800000000", "customer-pass")
@@ -332,6 +356,18 @@ def test_change_request_replaces_shared_and_new_nights(tmp_path) -> None:
         ("2026-12-01", 0),
         ("2026-12-02", 1),
         ("2026-12-03", 1),
+    ]
+    report = harness.statistics.hotel_report(
+        harness.admin,
+        order.hotel_id,
+    )
+    assert report.summary.current_orders == 1
+    assert report.summary.current_room_nights == 2
+    assert [
+        (line.business_date, line.room_nights) for line in report.current_lines
+    ] == [
+        (date(2026, 12, 2), 1),
+        (date(2026, 12, 3), 1),
     ]
 
 
@@ -497,6 +533,13 @@ def test_statistics_separate_current_and_completed_orders(tmp_path) -> None:
     assert current.summary.current_orders == 1
     assert current.summary.current_room_nights == 2
     assert current.summary.current_estimated_amount == Decimal("800")
+    assert [
+        (line.business_date, line.room_nights)
+        for line in current.current_lines
+    ] == [
+        (date(2026, 12, 1), 1),
+        (date(2026, 12, 2), 1),
+    ]
 
     harness.clock.current = datetime(
         2026,
@@ -521,6 +564,13 @@ def test_statistics_separate_current_and_completed_orders(tmp_path) -> None:
     assert completed.summary.current_orders == 0
     assert completed.summary.completed_orders == 1
     assert completed.summary.completed_amount == Decimal("800")
+    assert [
+        (line.business_date, line.room_nights)
+        for line in completed.completed_lines
+    ] == [
+        (date(2026, 12, 1), 1),
+        (date(2026, 12, 2), 1),
+    ]
 
 
 def test_application_composition_root_initializes_database(tmp_path) -> None:
@@ -596,3 +646,145 @@ def test_overdue_confirmation_expires_and_releases_inventory(
             (order.room_type_id,),
         ).fetchone()["total"]
     assert reserved == 0
+
+
+def test_no_show_requires_deadline_and_manual_contact(tmp_path) -> None:
+    harness = build_harness(tmp_path)
+    order = book_specific_room(harness, harness.room_id, "no-show")
+    harness.fulfillment.confirm_order(harness.staff, order.order_id)
+
+    harness.clock.current = datetime(
+        2026,
+        12,
+        1,
+        17,
+        59,
+        tzinfo=timezone.utc,
+    )
+    with pytest.raises(Exception, match="not open yet"):
+        harness.fulfillment.register_no_show(
+            harness.staff,
+            order.order_id,
+            "联系未到店顾客",
+        )
+    pending = harness.orders.get_order(harness.customer, order.order_id)
+    assert pending.status is OrderStatus.CONFIRMED
+
+    harness.clock.current = datetime(
+        2026,
+        12,
+        1,
+        18,
+        tzinfo=timezone.utc,
+    )
+    processed = harness.fulfillment.register_no_show(
+        harness.staff,
+        order.order_id,
+        "02:10已电话联系顾客并登记未到店",
+    )
+    assert processed.status is OrderStatus.CANCELLED
+    with harness.database.read_connection() as connection:
+        reserved = connection.execute(
+            """
+            SELECT SUM(reserved) AS total FROM daily_inventory
+            WHERE room_type_id = ?
+              AND business_date IN ('2026-12-01', '2026-12-02')
+            """,
+            (order.room_type_id,),
+        ).fetchone()["total"]
+    assert reserved == 0
+
+
+def test_early_checkout_blocks_remaining_nights_without_price_change(
+    tmp_path,
+) -> None:
+    harness = build_harness(tmp_path)
+    order = book_specific_room(harness, harness.room_id, "early-checkout")
+    harness.fulfillment.confirm_order(harness.staff, order.order_id)
+    harness.clock.current = datetime(
+        2026,
+        12,
+        1,
+        8,
+        tzinfo=timezone.utc,
+    )
+    harness.fulfillment.check_in(harness.staff, order.order_id)
+    harness.clock.current = datetime(
+        2026,
+        12,
+        2,
+        3,
+        tzinfo=timezone.utc,
+    )
+    completed = harness.fulfillment.check_out(
+        harness.staff,
+        order.order_id,
+    )
+    assert completed.status is OrderStatus.COMPLETED
+    assert completed.total_price == order.total_price
+    with harness.database.read_connection() as connection:
+        row = connection.execute(
+            """
+            SELECT occupied, blocked FROM daily_inventory
+            WHERE room_type_id = ? AND business_date = '2026-12-02'
+            """,
+            (order.room_type_id,),
+        ).fetchone()
+    assert row["occupied"] == 0
+    assert row["blocked"] == 1
+
+
+def test_check_in_before_scheduled_date_is_rejected(tmp_path) -> None:
+    harness = build_harness(tmp_path)
+    order = book_specific_room(harness, harness.room_id, "early-checkin")
+    harness.fulfillment.confirm_order(harness.staff, order.order_id)
+    harness.clock.current = datetime(
+        2026,
+        11,
+        30,
+        8,
+        tzinfo=timezone.utc,
+    )
+    with pytest.raises(Exception, match="before the scheduled date"):
+        harness.fulfillment.check_in(harness.staff, order.order_id)
+    unchanged = harness.orders.get_order(harness.customer, order.order_id)
+    assert unchanged.status is OrderStatus.CONFIRMED
+
+
+def test_extension_without_stock_keeps_original_order(tmp_path) -> None:
+    harness = build_harness(tmp_path)
+    order = book_specific_room(harness, harness.room_id, "extend-no-stock")
+    harness.fulfillment.confirm_order(harness.staff, order.order_id)
+    harness.catalog.set_daily_inventory(
+        harness.staff,
+        room_type_id=order.room_type_id,
+        business_date=date(2026, 12, 3),
+        capacity=1,
+        blocked=1,
+    )
+    with pytest.raises(Exception, match="unavailable"):
+        harness.fulfillment.extend_stay(
+            harness.staff,
+            order.order_id,
+            date(2026, 12, 4),
+        )
+    unchanged = harness.orders.get_order(harness.customer, order.order_id)
+    assert unchanged.check_out == date(2026, 12, 3)
+    assert unchanged.total_price == order.total_price
+
+
+def test_statistics_count_cancellation_on_operation_day(tmp_path) -> None:
+    harness = build_harness(tmp_path)
+    order = book_specific_room(harness, harness.room_id, "stats-cancel")
+    harness.fulfillment.cancel_order(
+        harness.customer,
+        order.order_id,
+        "统计口径测试",
+    )
+    report = harness.statistics.hotel_report(
+        harness.staff,
+        harness.hotel_id,
+    )
+    assert report.summary.current_orders == 0
+    assert report.summary.completed_orders == 0
+    assert report.cancelled_orders_today == 1

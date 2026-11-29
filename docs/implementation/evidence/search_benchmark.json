@@ -1,0 +1,26 @@
+{
+  "environment": {
+    "python": "3.12.9",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "sqlite": "3.45.3"
+  },
+  "dataset": {
+    "hotels": 100,
+    "daily_inventory_rows": 10000,
+    "daily_price_rows": 10000
+  },
+  "workload": {
+    "concurrency": 20,
+    "queries": 100,
+    "threshold_seconds": 2.0,
+    "required_passes": 95
+  },
+  "results": {
+    "passed": 100,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "p50_seconds": 0.004411291010910645,
+    "p95_seconds": 1.1047914999944624,
+    "max_seconds": 1.6350535829988075
+  }
+}

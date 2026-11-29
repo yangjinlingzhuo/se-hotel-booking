@@ -18,16 +18,16 @@
 | REQ-012 联系人变更与改订申请 | 最多一个待审申请，原方案继续有效 | Order、ChangeRequest | `application/orders.py`、`application/changes.py` | 联系人测试、待审唯一索引与改期测试 | 已验证 |
 | REQ-013 改订审核与差额库存替换 | 重叠日期不重复占用，整体替换 | ChangeRequest、DailyInventory | `application/changes.py` | 重叠日期、新增日期、释放旧日期测试 | 已验证 |
 | REQ-014 取消订单及库存返还 | 合法状态和截止时间，库存只返还一次 | Order；状态图 | `application/fulfillment.py` | 取消时间、跨夜释放和状态机测试 | 已验证 |
-| REQ-015 未到店与跨午夜处理 | 次日 02:00 后人工联系，不自动放房 | Order；状态图说明 | `application/fulfillment.py` | 尚无跨午夜边界与联系记录组合测试 | 实现中 |
-| REQ-016 提前入住、延住及提前退房 | 延住新增库存与报价，提前退房不自动减免 | Order、DailyInventory | `application/fulfillment.py` | 已有延住测试，尚缺提前退房边界测试 | 实现中 |
+| REQ-015 未到店与跨午夜处理 | 次日 02:00 后人工联系，不自动放房 | Order；状态图说明 | `application/fulfillment.py` | 02:00 前后、人工联系、释放库存和重复处理测试 | 已验证 |
+| REQ-016 提前入住、延住及提前退房 | 延住新增库存与报价，提前退房不自动减免 | Order、DailyInventory | `application/fulfillment.py` | 提前入住拒绝、提前退房不重新销售、无房延住回滚测试 | 已验证 |
 | REQ-017 办理入住与退房完成 | 已确认→已入住→已完成并记录时间 | Order；状态图 | `application/fulfillment.py` | 入住、在住库存转换和退房测试 | 已验证 |
 | REQ-018 无法履约订单处置 | 登记范围、原因、联系和协商结果 | Hotel、Order、OperationLog | `application/exceptions.py`、`domain/order_exception.py` | 联系方式、协商取消、库存释放和异常记录测试 | 已验证 |
-| REQ-019 订单查询与预订统计 | 按住宿日和房型统计，不双计改期方案 | Order、OrderNight、ChangeRequest | `application/orders.py`、`application/statistics.py` | 当前/完成订单统计和改期后单方案测试 | 实现中 |
+| REQ-019 订单查询与预订统计 | 按住宿日和房型统计，不双计改期方案 | Order、OrderNight、ChangeRequest | `application/orders.py`、`application/statistics.py` | 当前/完成明细、改期后单方案、取消操作日统计测试 | 已验证 |
 | REQ-020 关键操作日志及查询 | 记录操作人、酒店、对象、前后状态和结果 | OperationLog | `domain/operation_log.py`、`application/audit.py`、`infrastructure/repositories.py` | 时间、操作人、酒店、动作、对象组合筛选及不可修改测试 | 已验证 |
-| REQ-021 多条件查询性能 | 固定数据量和调用次数，记录成功率与时延 | 时序图查询流程 | `scripts/benchmark_search.py` | 100 次查询计时与达标统计 | 待实现 |
-| REQ-022 权限隔离与隐私安全 | 未授权读写拒绝，电话脱敏，密码不存明文 | User；包图权限边界 | `application/auth.py`、`application/authorization.py`、`infrastructure/runtime.py` | 越权访问、密码摘要测试；隐私摘录待补 | 实现中 |
+| REQ-021 多条件查询性能 | 固定数据量和调用次数，记录成功率与时延 | 时序图查询流程 | `scripts/benchmark_search.py` | 100 酒店、10,000 库存、20 并发、100 次查询；100/100 达标 | 已验证 |
+| REQ-022 权限隔离与隐私安全 | 未授权读写拒绝，电话脱敏，密码不存明文 | User；包图权限边界 | `application/auth.py`、`application/authorization.py`、`domain/privacy.py` | 越权访问、密码摘要、电话脱敏和日志隐私测试 | 已验证 |
 | REQ-023 跨日库存一致性与恢复 | 多夜事务、并发不超卖、幂等、重启保留 | DailyInventory、Order；时序图注释 | `infrastructure/database.py`、各应用服务 | 20 并发抢房、预订/取消/改期失败注入和重启持久化测试 | 已验证 |
-| REQ-024 首次预订任务易用性 | 无指导完成查询和预订并理解状态 | UI 原型与命令行动态页面 | `presentation/cli.py` | 模拟用户脚本或人工观察记录 | 待实现 |
+| REQ-024 首次预订任务易用性 | 无指导完成查询和预订并理解状态 | UI 原型与命令行动态页面 | `presentation/cli.py`、`application/usability.py` | 五人记录校验器已完成；仍需真实参与者数据 | 实现中 |
 | REQ-025 订单状态及转换约束 | 七状态及合法转换，非法请求数据不变 | Order；状态图 | `domain/order.py`、`application/fulfillment.py` | 完整 7 状态 × 6 事件参数化矩阵测试 | 已验证 |
 
 ## 状态机验收基线

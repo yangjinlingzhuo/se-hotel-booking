@@ -10,6 +10,7 @@ from booking.domain.enums import (
     OperationResult,
     TargetType,
 )
+from booking.domain.privacy import redact_phone_numbers
 from booking.domain.values import require_text, utc_now
 
 
@@ -44,4 +45,9 @@ class OperationLog:
             self,
             "result",
             OperationResult(self.result),
+        )
+        object.__setattr__(
+            self,
+            "reason",
+            redact_phone_numbers(self.reason),
         )

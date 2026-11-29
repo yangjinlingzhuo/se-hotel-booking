@@ -1,0 +1,28 @@
+@startuml
+title 酒店预订系统总体架构
+
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName PingFang SC
+skinparam defaultFontSize 18
+skinparam ArrowColor #64748B
+skinparam ArrowThickness 1.6
+skinparam rectangle {
+  RoundCorner 14
+  BorderThickness 1.4
+}
+
+actor "顾客 / 酒店员工 / 平台管理员" as Users #FFF7ED
+
+rectangle "presentation  表现层\n命令行输入与结果展示" as Presentation #FDE68A
+rectangle "application  应用层\n查询 · 预订 · 履约 · 改期" as Application #BFDBFE
+rectangle "domain  领域层\n用户 · 酒店 · 库存 · 订单 · 改期" as Domain #BBF7D0
+rectangle "infrastructure  基础设施层\nSQLite · 仓储 · 事务 · 时钟" as Infrastructure #E2E8F0
+
+Users --> Presentation : 操作
+Presentation --> Application : 调用
+Application --> Domain : 使用领域规则
+Infrastructure -up-> Application : 实现仓储端口
+
+@enduml
+

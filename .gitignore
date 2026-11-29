@@ -9,3 +9,19 @@ docs/design/process/作业描述.txt
 
 # 类图人工审查意见，仅本地留存，不入库
 docs/design/process/类图反馈意见.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Implementation evidence scratch files
+docs/implementation/evidence/tmp/

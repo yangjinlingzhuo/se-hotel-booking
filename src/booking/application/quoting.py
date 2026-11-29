@@ -6,7 +6,11 @@ from datetime import datetime
 
 from booking.application.dto import NightlyOffer, RoomOffer
 from booking.application.errors import NotFoundError
-from booking.application.ports import InventoryRepository, PriceRepository
+from booking.application.ports import (
+    HotelClosureRepository,
+    InventoryRepository,
+    PriceRepository,
+)
 from booking.application.time_rules import validate_new_booking_time
 from booking.domain.errors import InventoryConflict
 from booking.domain.hotel import Hotel
@@ -23,6 +27,7 @@ def quote_room(
     room_count: int,
     inventory: InventoryRepository,
     prices: PriceRepository,
+    closures: HotelClosureRepository | None = None,
     at: datetime | None = None,
     enforce_booking_window: bool = True,
 ) -> RoomOffer:
@@ -36,6 +41,12 @@ def quote_room(
         validate_new_booking_time(stay, at or utc_now())
     if not hotel.is_bookable or not room_type.is_bookable:
         raise NotFoundError("hotel or room type is not bookable")
+    if closures is not None and closures.overlaps(
+        hotel.hotel_id,
+        stay.check_in,
+        stay.check_out,
+    ):
+        raise InventoryConflict("hotel is closed for one or more stay nights")
     if room_type.capacity * room_count < guests:
         raise InventoryConflict("selected room count cannot host all guests")
 

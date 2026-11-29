@@ -11,10 +11,12 @@ from datetime import datetime
 from typing import Protocol
 
 from booking.domain.change_request import ChangeRequest
+from booking.domain.closure import HotelClosure
 from booking.domain.hotel import Hotel
 from booking.domain.inventory import DailyInventory, DailyPrice
 from booking.domain.operation_log import OperationLog
 from booking.domain.order import Order
+from booking.domain.order_exception import OrderException
 from booking.domain.room_type import RoomType
 from booking.domain.user import User
 
@@ -60,6 +62,19 @@ class InventoryRepository(Protocol):
         check_in: date,
         check_out: date,
     ) -> tuple[DailyInventory, ...]: ...
+
+
+class HotelClosureRepository(Protocol):
+    def add(self, closure: HotelClosure) -> None: ...
+
+    def list_for_hotel(self, hotel_id: str) -> tuple[HotelClosure, ...]: ...
+
+    def overlaps(
+        self,
+        hotel_id: str,
+        check_in: date,
+        check_out: date,
+    ) -> bool: ...
 
 
 class PriceRepository(Protocol):
@@ -127,6 +142,25 @@ class OperationLogRepository(Protocol):
         end: datetime,
     ) -> int: ...
 
+    def search(
+        self,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        actor_user_id: str | None = None,
+        hotel_id: str | None = None,
+        action: str | None = None,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> tuple[OperationLog, ...]: ...
+
+
+class OrderExceptionRepository(Protocol):
+    def add(self, record: OrderException) -> None: ...
+
+    def list_for_order(self, order_id: str) -> tuple[OrderException, ...]: ...
+
 
 class UnitOfWork(Protocol):
     """Transaction-scoped repository bundle used by application services."""
@@ -135,10 +169,12 @@ class UnitOfWork(Protocol):
     hotels: HotelRepository
     room_types: RoomTypeRepository
     inventory: InventoryRepository
+    closures: HotelClosureRepository
     prices: PriceRepository
     orders: OrderRepository
     change_requests: ChangeRequestRepository
     logs: OperationLogRepository
+    exceptions: OrderExceptionRepository
 
     def __enter__(self) -> UnitOfWork: ...
 

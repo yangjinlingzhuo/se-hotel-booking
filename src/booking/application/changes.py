@@ -86,6 +86,7 @@ class ChangeService:
                 room_count=command.new_room_count,
                 inventory=unit.inventory,
                 prices=unit.prices,
+                closures=unit.closures,
                 at=now,
             )
             if offer.total_price != command.expected_total:
@@ -150,6 +151,7 @@ class ChangeService:
                 room_count=request.new_room_count,
                 inventory=unit.inventory,
                 prices=unit.prices,
+                closures=unit.closures,
                 at=now,
             )
             if offer.total_price != request.quoted_price:

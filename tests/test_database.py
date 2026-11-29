@@ -39,11 +39,13 @@ def test_schema_contains_all_domain_tables(tmp_path) -> None:
         "room_types",
         "daily_inventory",
         "daily_prices",
+        "hotel_closures",
         "orders",
         "order_nights",
         "change_requests",
         "change_request_nights",
         "operation_logs",
+        "order_exceptions",
     }
     assert expected <= table_names
 

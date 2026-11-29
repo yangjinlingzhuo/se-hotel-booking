@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from booking.application.dto import SessionContext
+from booking.application.dto import OperationLogFilter, SessionContext
 from booking.application.errors import NotFoundError
 from booking.application.ports import (
     Clock,
@@ -14,6 +14,7 @@ from booking.domain.enums import (
     OperationAction,
     OperationResult,
     TargetType,
+    UserRole,
 )
 from booking.domain.operation_log import OperationLog
 
@@ -74,3 +75,32 @@ class AuditService:
                 raise NotFoundError("order not found")
             AuthorizationPolicy.require_order_access(session, order)
             return unit.logs.list_for_order(order_id)
+
+    def search_logs(
+        self,
+        session: SessionContext,
+        filters: OperationLogFilter,
+    ) -> tuple[OperationLog, ...]:
+        customer_id = None
+        hotel_id = filters.hotel_id
+        target_type = (
+            filters.target_type.value if filters.target_type else None
+        )
+        if session.role is UserRole.CUSTOMER:
+            customer_id = session.user_id
+            target_type = TargetType.ORDER.value
+        elif session.role is UserRole.HOTEL_STAFF:
+            hotel_id = session.hotel_id
+        elif session.role is not UserRole.PLATFORM_ADMIN:
+            raise ValueError("unsupported role")
+        with self._uow() as unit:
+            return unit.logs.search(
+                start=filters.start,
+                end=filters.end,
+                actor_user_id=filters.actor_user_id,
+                hotel_id=hotel_id,
+                action=filters.action.value if filters.action else None,
+                target_type=target_type,
+                target_id=filters.target_id,
+                customer_id=customer_id,
+            )

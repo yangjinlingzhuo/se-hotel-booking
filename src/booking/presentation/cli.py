@@ -4,19 +4,25 @@ from __future__ import annotations
 
 import cmd
 import shlex
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from booking.application.dto import (
     BookingCommand,
     ChangeCommand,
+    OperationLogFilter,
     RoomOffer,
     SearchCriteria,
     SessionContext,
 )
 from booking.bootstrap import BookingApplication
 from booking.domain.change_request import ChangeRequest
-from booking.domain.enums import UserRole
+from booking.domain.enums import (
+    ExceptionResolution,
+    OperationAction,
+    TargetType,
+    UserRole,
+)
 from booking.domain.order import Order
 from booking.domain.values import Money
 from booking.infrastructure.demo_seed import DEMO_ACCOUNTS
@@ -431,6 +437,51 @@ class BookingShell(cmd.Cmd):
                 f"{log.result.value}\t{log.reason}"
             )
 
+    def do_audit(self, line: str) -> None:
+        """audit [start=ISO] [end=ISO] [actor=id] [action=NAME] ..."""
+
+        session = self._require_login()
+        options: dict[str, str] = {}
+        for token in shlex.split(line):
+            key, separator, value = token.partition("=")
+            if not separator:
+                raise ValueError("筛选条件必须使用 key=value")
+            options[key] = value
+        filters = OperationLogFilter(
+            start=(
+                datetime.fromisoformat(options["start"])
+                if "start" in options
+                else None
+            ),
+            end=(
+                datetime.fromisoformat(options["end"])
+                if "end" in options
+                else None
+            ),
+            actor_user_id=options.get("actor"),
+            hotel_id=options.get("hotel"),
+            action=(
+                OperationAction(options["action"])
+                if "action" in options
+                else None
+            ),
+            target_type=(
+                TargetType(options["target_type"])
+                if "target_type" in options
+                else None
+            ),
+            target_id=options.get("target_id"),
+        )
+        logs = self.application.audit.search_logs(session, filters)
+        for log in logs:
+            print(
+                f"{log.created_at.isoformat()}\t{log.actor_user_id}\t"
+                f"{log.hotel_id or '-'}\t{log.action.value}\t"
+                f"{log.target_type.value}:{log.target_id}\t"
+                f"{log.before_status or '-'}->{log.after_status or '-'}\t"
+                f"{log.result.value}\t{log.reason}"
+            )
+
     def do_stats(self, line: str) -> None:
         """stats [hotel_id] — 当前、历史预订统计。"""
 
@@ -602,6 +653,73 @@ class BookingShell(cmd.Cmd):
             "旧订单未被自动取消。"
         )
 
+    def do_closure(self, line: str) -> None:
+        """closure <hotel_id> <start> <end> <reason>"""
+
+        session = self._require_login()
+        tokens = shlex.split(line)
+        if len(tokens) < 4:
+            raise ValueError("用法：closure <hotel_id> <start> <end> <reason>")
+        impact = self.application.catalog.register_closure(
+            session,
+            hotel_id=tokens[0],
+            start_date=date.fromisoformat(tokens[1]),
+            end_date=date.fromisoformat(tokens[2]),
+            reason=" ".join(tokens[3:]),
+        )
+        print(
+            f"停业区间已登记；受影响订单={len(impact.affected_orders)}；"
+            "旧订单保持原状态。"
+        )
+
+    def do_exception(self, line: str) -> None:
+        """exception <order_index> <resolution> <reason> <contact_note>"""
+
+        session = self._require_login()
+        if session.role not in {
+            UserRole.HOTEL_STAFF,
+            UserRole.PLATFORM_ADMIN,
+        }:
+            raise ValueError("当前操作需要酒店员工或管理员角色")
+        tokens = shlex.split(line)
+        if len(tokens) < 4:
+            raise ValueError(
+                "用法：exception <order_index> <resolution> "
+                "<reason> <contact_note>"
+            )
+        order = self._order_at(self._parse_index(tokens[0]))
+        record = self.application.exceptions.record_contact(
+            session,
+            order_id=order.order_id,
+            reason=tokens[2],
+            contact_note=tokens[3],
+            resolution=ExceptionResolution(tokens[1]),
+        )
+        print(
+            f"联系记录已保存：{record.exception_id}；"
+            f"处理结果={record.resolution.value}"
+        )
+        self._refresh_orders()
+
+    def do_exceptions(self, line: str) -> None:
+        """exceptions <order_index> — 查看订单异常联系记录。"""
+
+        session = self._require_login()
+        order = self._order_at(self._index(line, "exceptions <order_index>"))
+        records = self.application.exceptions.list_for_order(
+            session,
+            order.order_id,
+        )
+        if not records:
+            print("没有无法履约联系记录。")
+            return
+        for record in records:
+            print(
+                f"{record.created_at.isoformat()}\t{record.reason}\t"
+                f"{record.contact_note}\t{record.resolution.value}\t"
+                f"处理人={record.handled_by}"
+            )
+
     def do_reopen(self, line: str) -> None:
         """reopen <hotel_id> — 恢复营业。"""
 
@@ -653,7 +771,8 @@ class BookingShell(cmd.Cmd):
         print(
             "员工：orders | confirm | reject | checkin | checkout | "
             "extend | noshow | changes | approve | reject_change | logs | "
-            "stats | inventory | price | stock | suspend"
+            "audit | stats | inventory | price | stock | suspend | closure | "
+            "exception | exceptions"
         )
         print(
             "管理员：create_hotel | add_room | create_staff | reopen | "

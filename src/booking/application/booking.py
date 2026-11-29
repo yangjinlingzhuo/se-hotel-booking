@@ -76,6 +76,7 @@ class BookingService:
                 room_count=command.room_count,
                 inventory=unit.inventory,
                 prices=unit.prices,
+                closures=unit.closures,
                 at=now,
             )
             if offer.total_price != command.expected_total:

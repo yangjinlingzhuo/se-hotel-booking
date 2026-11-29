@@ -7,8 +7,10 @@ import sqlite3
 from datetime import date, datetime, time
 
 from booking.domain.change_request import ChangeRequest
+from booking.domain.closure import HotelClosure
 from booking.domain.enums import (
     ChangeStatus,
+    ExceptionResolution,
     HotelStatus,
     OperationAction,
     OperationResult,
@@ -20,6 +22,7 @@ from booking.domain.hotel import Hotel
 from booking.domain.inventory import DailyInventory, DailyPrice
 from booking.domain.operation_log import OperationLog
 from booking.domain.order import Order
+from booking.domain.order_exception import OrderException
 from booking.domain.order_night import OrderNight
 from booking.domain.room_type import RoomType
 from booking.domain.user import User, user_from_role
@@ -763,6 +766,123 @@ class SqliteChangeRequestRepository:
         )
 
 
+class SqliteHotelClosureRepository:
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self._connection = connection
+
+    def add(self, closure: HotelClosure) -> None:
+        self._connection.execute(
+            """
+            INSERT INTO hotel_closures(
+                closure_id, hotel_id, start_date, end_date,
+                reason, created_by, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                closure.closure_id,
+                closure.hotel_id,
+                _date_text(closure.start_date),
+                _date_text(closure.end_date),
+                closure.reason,
+                closure.created_by,
+                _datetime_text(closure.created_at),
+            ),
+        )
+
+    def list_for_hotel(self, hotel_id: str) -> tuple[HotelClosure, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM hotel_closures
+            WHERE hotel_id = ?
+            ORDER BY start_date
+            """,
+            (hotel_id,),
+        ).fetchall()
+        return tuple(self._map(row) for row in rows)
+
+    def overlaps(
+        self,
+        hotel_id: str,
+        check_in: date,
+        check_out: date,
+    ) -> bool:
+        row = self._connection.execute(
+            """
+            SELECT 1 AS found
+            FROM hotel_closures
+            WHERE hotel_id = ?
+              AND start_date < ?
+              AND end_date > ?
+            LIMIT 1
+            """,
+            (hotel_id, _date_text(check_out), _date_text(check_in)),
+        ).fetchone()
+        return row is not None
+
+    @staticmethod
+    def _map(row: sqlite3.Row) -> HotelClosure:
+        return HotelClosure(
+            closure_id=row["closure_id"],
+            hotel_id=row["hotel_id"],
+            start_date=date.fromisoformat(row["start_date"]),
+            end_date=date.fromisoformat(row["end_date"]),
+            reason=row["reason"],
+            created_by=row["created_by"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+        )
+
+
+class SqliteOrderExceptionRepository:
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self._connection = connection
+
+    def add(self, record: OrderException) -> None:
+        self._connection.execute(
+            """
+            INSERT INTO order_exceptions(
+                exception_id, order_id, hotel_id, handled_by,
+                reason, contact_note, resolution, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                record.exception_id,
+                record.order_id,
+                record.hotel_id,
+                record.handled_by,
+                record.reason,
+                record.contact_note,
+                record.resolution.value,
+                _datetime_text(record.created_at),
+            ),
+        )
+
+    def list_for_order(self, order_id: str) -> tuple[OrderException, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM order_exceptions
+            WHERE order_id = ?
+            ORDER BY created_at
+            """,
+            (order_id,),
+        ).fetchall()
+        return tuple(self._map(row) for row in rows)
+
+    @staticmethod
+    def _map(row: sqlite3.Row) -> OrderException:
+        return OrderException(
+            exception_id=row["exception_id"],
+            order_id=row["order_id"],
+            hotel_id=row["hotel_id"],
+            handled_by=row["handled_by"],
+            reason=row["reason"],
+            contact_note=row["contact_note"],
+            resolution=ExceptionResolution(row["resolution"]),
+            created_at=datetime.fromisoformat(row["created_at"]),
+        )
+
+
 class SqliteOperationLogRepository:
     def __init__(self, connection: sqlite3.Connection) -> None:
         self._connection = connection
@@ -845,3 +965,66 @@ class SqliteOperationLogRepository:
             ),
         ).fetchone()
         return int(row["action_count"])
+
+    def search(
+        self,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        actor_user_id: str | None = None,
+        hotel_id: str | None = None,
+        action: str | None = None,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> tuple[OperationLog, ...]:
+        joins = ""
+        conditions: list[str] = []
+        values: list[object] = []
+        if customer_id:
+            joins = (
+                " JOIN orders AS o ON o.order_id = logs.target_id"
+                " AND logs.target_type = 'ORDER'"
+            )
+            conditions.append("o.customer_id = ?")
+            values.append(customer_id)
+        filters = (
+            ("logs.created_at >= ?", start, _datetime_text),
+            ("logs.created_at < ?", end, _datetime_text),
+            ("logs.actor_user_id = ?", actor_user_id, str),
+            ("logs.hotel_id = ?", hotel_id, str),
+            ("logs.action = ?", action, str),
+            ("logs.target_type = ?", target_type, str),
+            ("logs.target_id = ?", target_id, str),
+        )
+        for sql, value, converter in filters:
+            if value is not None:
+                conditions.append(sql)
+                values.append(converter(value))
+        where = " AND ".join(conditions) if conditions else "1 = 1"
+        rows = self._connection.execute(
+            f"""
+            SELECT logs.* FROM operation_logs AS logs
+            {joins}
+            WHERE {where}
+            ORDER BY logs.created_at DESC
+            """,
+            tuple(values),
+        ).fetchall()
+        return tuple(
+            OperationLog(
+                operation_id=row["operation_id"],
+                actor_user_id=row["actor_user_id"],
+                hotel_id=row["hotel_id"],
+                action=OperationAction(row["action"]),
+                target_type=TargetType(row["target_type"]),
+                target_id=row["target_id"],
+                result=OperationResult(row["result"]),
+                before_status=row["before_status"],
+                after_status=row["after_status"],
+                reason=row["reason"],
+                request_id=row["request_id"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+            )
+            for row in rows
+        )

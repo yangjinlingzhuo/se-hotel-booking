@@ -69,6 +69,17 @@ CREATE TABLE IF NOT EXISTS daily_prices (
     PRIMARY KEY (room_type_id, business_date)
 );
 
+CREATE TABLE IF NOT EXISTS hotel_closures (
+    closure_id TEXT PRIMARY KEY,
+    hotel_id TEXT NOT NULL REFERENCES hotels(hotel_id) ON DELETE RESTRICT,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_by TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL,
+    CHECK (end_date > start_date)
+);
+
 CREATE TABLE IF NOT EXISTS orders (
     order_id TEXT PRIMARY KEY,
     order_no TEXT NOT NULL UNIQUE,
@@ -159,6 +170,23 @@ CREATE TABLE IF NOT EXISTS operation_logs (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS order_exceptions (
+    exception_id TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL REFERENCES orders(order_id) ON DELETE RESTRICT,
+    hotel_id TEXT NOT NULL REFERENCES hotels(hotel_id) ON DELETE RESTRICT,
+    handled_by TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
+    reason TEXT NOT NULL,
+    contact_note TEXT NOT NULL,
+    resolution TEXT NOT NULL CHECK (
+        resolution IN (
+            'CONTACT_PENDING',
+            'CUSTOMER_AGREED_CANCEL',
+            'CUSTOMER_KEPT_BOOKING'
+        )
+    ),
+    created_at TEXT NOT NULL
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS ux_change_requests_one_pending
 ON change_requests(order_id)
 WHERE status = 'PENDING';
@@ -178,6 +206,12 @@ ON orders(check_in);
 CREATE INDEX IF NOT EXISTS ix_operation_logs_order_time
 ON operation_logs(target_id, created_at);
 
+CREATE INDEX IF NOT EXISTS ix_hotel_closures_period
+ON hotel_closures(hotel_id, start_date, end_date);
+
+CREATE INDEX IF NOT EXISTS ix_order_exceptions_order
+ON order_exceptions(order_id, created_at);
+
 CREATE TRIGGER IF NOT EXISTS operation_logs_no_update
 BEFORE UPDATE ON operation_logs
 BEGIN
@@ -190,6 +224,7 @@ BEGIN
     SELECT RAISE(ABORT, 'operation_logs are append-only');
 END;
 
-INSERT OR IGNORE INTO schema_meta(meta_key, meta_value)
-VALUES ('schema_version', '1');
+INSERT INTO schema_meta(meta_key, meta_value)
+VALUES ('schema_version', '2')
+ON CONFLICT(meta_key) DO UPDATE SET meta_value = excluded.meta_value;
 

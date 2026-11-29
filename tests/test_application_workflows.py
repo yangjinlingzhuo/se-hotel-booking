@@ -23,6 +23,7 @@ from booking.application.errors import (
     BookingWindowClosed,
     PriceChanged,
 )
+from booking.application.exceptions import ExceptionService
 from booking.application.fulfillment import FulfillmentService
 from booking.application.orders import OrderQueryService
 from booking.application.search import SearchService
@@ -59,12 +60,14 @@ class Harness:
     database: Database
     clock: FakeClock
     ids: SequentialIds
+    audit: AuditService
     auth: AuthService
     catalog: CatalogService
     search: SearchService
     booking: BookingService
     fulfillment: FulfillmentService
     changes: ChangeService
+    exceptions: ExceptionService
     orders: OrderQueryService
     statistics: StatisticsService
     admin: SessionContext
@@ -92,6 +95,7 @@ def build_harness(tmp_path) -> Harness:
     booking = BookingService(uow, clock, ids, audit)
     fulfillment = FulfillmentService(uow, clock, audit)
     changes = ChangeService(uow, clock, ids, audit)
+    exceptions = ExceptionService(uow, clock, ids, audit)
     orders = OrderQueryService(uow, clock, audit)
     statistics = StatisticsService(uow, clock)
 
@@ -175,12 +179,14 @@ def build_harness(tmp_path) -> Harness:
         database=database,
         clock=clock,
         ids=ids,
+        audit=audit,
         auth=auth,
         catalog=catalog,
         search=search,
         booking=booking,
         fulfillment=fulfillment,
         changes=changes,
+        exceptions=exceptions,
         orders=orders,
         statistics=statistics,
         admin=admin_session,
@@ -524,7 +530,7 @@ def test_application_composition_root_initializes_database(tmp_path) -> None:
             "SELECT meta_value FROM schema_meta "
             "WHERE meta_key = 'schema_version'"
         ).fetchone()["meta_value"]
-    assert version == "1"
+    assert version == "2"
 
 
 def test_one_room_race_only_creates_one_order(tmp_path) -> None:

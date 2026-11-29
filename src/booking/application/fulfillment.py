@@ -330,6 +330,7 @@ class FulfillmentService:
                 room_count=order.room_count,
                 inventory=unit.inventory,
                 prices=unit.prices,
+                closures=unit.closures,
                 at=now,
                 enforce_booking_window=False,
             )

@@ -14,6 +14,7 @@ from booking.application.ports import (
     RoomTypeRepository,
     UnitOfWorkFactory,
 )
+from booking.domain.closure import HotelClosure
 from booking.domain.enums import (
     OperationAction,
     TargetType,
@@ -22,7 +23,7 @@ from booking.domain.hotel import Hotel
 from booking.domain.inventory import DailyInventory, DailyPrice
 from booking.domain.enums import OrderStatus
 from booking.domain.room_type import RoomType
-from booking.domain.values import Money, require_text
+from booking.domain.values import DateRange, Money, require_text
 
 
 class CatalogService:
@@ -234,6 +235,53 @@ class CatalogService:
                 before_status=before,
                 after_status=hotel.status.value,
                 reason=reason,
+            )
+        return ClosureImpact(hotel=hotel, affected_orders=affected)
+
+    def register_closure(
+        self,
+        actor: SessionContext,
+        *,
+        hotel_id: str,
+        start_date: date,
+        end_date: date,
+        reason: str,
+    ) -> ClosureImpact:
+        stay = DateRange(start_date, end_date)
+        with self._uow() as unit:
+            hotel = unit.hotels.get(hotel_id)
+            if hotel is None:
+                raise NotFoundError("hotel not found")
+            AuthorizationPolicy.require_hotel_manager(actor, hotel_id)
+            closure = HotelClosure(
+                closure_id=self._ids.new_id(),
+                hotel_id=hotel_id,
+                start_date=stay.check_in,
+                end_date=stay.check_out,
+                reason=require_text(reason, "closure reason"),
+                created_by=actor.user_id,
+                created_at=self._clock.now(),
+            )
+            unit.closures.add(closure)
+            affected = tuple(
+                order
+                for order in unit.orders.list_by_hotel(hotel_id)
+                if order.status
+                in {
+                    OrderStatus.PENDING,
+                    OrderStatus.CONFIRMED,
+                    OrderStatus.CHECKED_IN,
+                }
+                and DateRange(order.check_in, order.check_out).overlaps(stay)
+            )
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.SUSPEND_HOTEL,
+                target_type=TargetType.HOTEL,
+                target_id=hotel_id,
+                hotel_id=hotel_id,
+                reason=closure.reason,
             )
         return ClosureImpact(hotel=hotel, affected_orders=affected)
 

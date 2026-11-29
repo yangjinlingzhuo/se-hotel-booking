@@ -54,6 +54,7 @@ class SearchService:
                             room_count=criteria.room_count,
                             inventory=unit.inventory,
                             prices=unit.prices,
+                            closures=unit.closures,
                             at=now,
                         )
                     except (InventoryConflict, BookingWindowClosed):

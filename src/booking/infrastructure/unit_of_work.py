@@ -8,9 +8,11 @@ from types import TracebackType
 from booking.infrastructure.database import Database
 from booking.infrastructure.repositories import (
     SqliteChangeRequestRepository,
+    SqliteHotelClosureRepository,
     SqliteHotelRepository,
     SqliteInventoryRepository,
     SqliteOperationLogRepository,
+    SqliteOrderExceptionRepository,
     SqliteOrderRepository,
     SqlitePriceRepository,
     SqliteRoomTypeRepository,
@@ -34,10 +36,12 @@ class SqliteUnitOfWork:
         self.hotels = SqliteHotelRepository(connection)
         self.room_types = SqliteRoomTypeRepository(connection)
         self.inventory = SqliteInventoryRepository(connection)
+        self.closures = SqliteHotelClosureRepository(connection)
         self.prices = SqlitePriceRepository(connection)
         self.orders = SqliteOrderRepository(connection)
         self.change_requests = SqliteChangeRequestRepository(connection)
         self.logs = SqliteOperationLogRepository(connection)
+        self.exceptions = SqliteOrderExceptionRepository(connection)
         return self
 
     def commit(self) -> None:

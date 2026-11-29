@@ -10,6 +10,7 @@ from booking.application.auth import AuthService
 from booking.application.booking import BookingService
 from booking.application.catalog import CatalogService
 from booking.application.changes import ChangeService
+from booking.application.exceptions import ExceptionService
 from booking.application.fulfillment import FulfillmentService
 from booking.application.orders import OrderQueryService
 from booking.application.search import SearchService
@@ -32,6 +33,7 @@ class BookingApplication:
     booking: BookingService
     fulfillment: FulfillmentService
     changes: ChangeService
+    exceptions: ExceptionService
     orders: OrderQueryService
     statistics: StatisticsService
     audit: AuditService
@@ -66,6 +68,12 @@ class BookingApplication:
                 audit,
             ),
             changes=ChangeService(unit_of_work, clock, ids, audit),
+            exceptions=ExceptionService(
+                unit_of_work,
+                clock,
+                ids,
+                audit,
+            ),
             orders=OrderQueryService(unit_of_work, clock, audit),
             statistics=StatisticsService(unit_of_work, clock),
             audit=audit,

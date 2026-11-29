@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
-from booking.domain.enums import OrderStatus, UserRole
+from booking.domain.enums import (
+    OperationAction,
+    OrderStatus,
+    TargetType,
+    UserRole,
+)
 from booking.domain.hotel import Hotel
 from booking.domain.order import Order
 from booking.domain.values import DateRange, Money
@@ -101,6 +106,17 @@ class OrderSummary:
 class ClosureImpact:
     hotel: Hotel
     affected_orders: tuple[Order, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OperationLogFilter:
+    start: datetime | None = None
+    end: datetime | None = None
+    actor_user_id: str | None = None
+    hotel_id: str | None = None
+    action: OperationAction | None = None
+    target_type: TargetType | None = None
+    target_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

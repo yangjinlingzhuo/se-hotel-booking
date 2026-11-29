@@ -41,7 +41,7 @@ class HotelStaff(User):
     role: ClassVar[UserRole] = UserRole.HOTEL_STAFF
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        User.__post_init__(self)
         self.hotel_id = require_text(self.hotel_id, "hotel_id")
 
 

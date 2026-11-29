@@ -1,0 +1,223 @@
+"""Hotel, room type, price and inventory administration."""
+
+from __future__ import annotations
+
+from datetime import date, time
+
+from booking.application.audit import AuditService
+from booking.application.authorization import AuthorizationPolicy
+from booking.application.dto import ClosureImpact, SessionContext
+from booking.application.errors import NotFoundError
+from booking.application.ports import (
+    Clock,
+    IdGenerator,
+    RoomTypeRepository,
+    UnitOfWorkFactory,
+)
+from booking.domain.enums import (
+    OperationAction,
+    TargetType,
+)
+from booking.domain.hotel import Hotel
+from booking.domain.inventory import DailyInventory, DailyPrice
+from booking.domain.enums import OrderStatus
+from booking.domain.room_type import RoomType
+from booking.domain.values import Money, require_text
+
+
+class CatalogService:
+    def __init__(
+        self,
+        unit_of_work: UnitOfWorkFactory,
+        clock: Clock,
+        ids: IdGenerator,
+        audit: AuditService,
+    ) -> None:
+        self._uow = unit_of_work
+        self._clock = clock
+        self._ids = ids
+        self._audit = audit
+
+    def create_hotel(
+        self,
+        admin: SessionContext,
+        *,
+        name: str,
+        city: str,
+        address: str,
+        phone: str,
+        check_in_time: time = time(15, 0),
+        check_out_time: time = time(12, 0),
+    ) -> Hotel:
+        AuthorizationPolicy.require_admin(admin)
+        hotel = Hotel(
+            hotel_id=self._ids.new_id(),
+            name=name,
+            city=city,
+            address=address,
+            phone=phone,
+            check_in_time=check_in_time,
+            check_out_time=check_out_time,
+            check_in_out_rules=(
+                f"入住 {check_in_time:%H:%M}，退房 {check_out_time:%H:%M}"
+            ),
+        )
+        with self._uow() as unit:
+            unit.hotels.add(hotel)
+            self._audit.append(
+                unit.logs,
+                admin,
+                action=OperationAction.MANAGE_ACCOUNT,
+                target_type=TargetType.HOTEL,
+                target_id=hotel.hotel_id,
+                hotel_id=hotel.hotel_id,
+                after_status=hotel.status.value,
+            )
+        return hotel
+
+    def add_room_type(
+        self,
+        actor: SessionContext,
+        *,
+        hotel_id: str,
+        name: str,
+        bed_type: str,
+        capacity: int,
+        facilities: tuple[str, ...] = (),
+        images: tuple[str, ...] = (),
+    ) -> RoomType:
+        AuthorizationPolicy.require_hotel_manager(actor, hotel_id)
+        room_type = RoomType(
+            room_type_id=self._ids.new_id(),
+            hotel_id=hotel_id,
+            name=name,
+            bed_type=bed_type,
+            capacity=capacity,
+            facilities=facilities,
+            images=images,
+        )
+        with self._uow() as unit:
+            if unit.hotels.get(hotel_id) is None:
+                raise NotFoundError("hotel not found")
+            unit.room_types.add(room_type)
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.ADJUST_INVENTORY,
+                target_type=TargetType.ROOM_TYPE,
+                target_id=room_type.room_type_id,
+                hotel_id=hotel_id,
+                after_status=room_type.status.value,
+            )
+        return room_type
+
+    def set_daily_price(
+        self,
+        actor: SessionContext,
+        *,
+        room_type_id: str,
+        business_date: date,
+        price: Money,
+    ) -> DailyPrice:
+        with self._uow() as unit:
+            room_type = self._require_room(unit.room_types, room_type_id)
+            AuthorizationPolicy.require_hotel_manager(
+                actor,
+                room_type.hotel_id,
+            )
+            daily_price = DailyPrice(room_type_id, business_date, price)
+            unit.prices.upsert(daily_price)
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.ADJUST_INVENTORY,
+                target_type=TargetType.INVENTORY,
+                target_id=f"{room_type_id}:{business_date.isoformat()}",
+                hotel_id=room_type.hotel_id,
+                reason="daily price updated",
+            )
+        return daily_price
+
+    def set_daily_inventory(
+        self,
+        actor: SessionContext,
+        *,
+        room_type_id: str,
+        business_date: date,
+        capacity: int,
+        blocked: int = 0,
+    ) -> DailyInventory:
+        with self._uow() as unit:
+            room_type = self._require_room(unit.room_types, room_type_id)
+            AuthorizationPolicy.require_hotel_manager(
+                actor,
+                room_type.hotel_id,
+            )
+            current = unit.inventory.get(room_type_id, business_date)
+            if current is None:
+                inventory = DailyInventory(
+                    room_type_id=room_type_id,
+                    business_date=business_date,
+                    capacity=capacity,
+                    blocked=blocked,
+                )
+            else:
+                inventory = current
+                inventory.set_capacity(capacity)
+                if blocked >= inventory.blocked:
+                    inventory.block(blocked - inventory.blocked)
+                else:
+                    inventory.unblock(inventory.blocked - blocked)
+            unit.inventory.upsert(inventory)
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.ADJUST_INVENTORY,
+                target_type=TargetType.INVENTORY,
+                target_id=f"{room_type_id}:{business_date.isoformat()}",
+                hotel_id=room_type.hotel_id,
+            )
+        return inventory
+
+    def suspend_hotel(
+        self,
+        actor: SessionContext,
+        hotel_id: str,
+        reason: str,
+    ) -> ClosureImpact:
+        reason = require_text(reason, "suspension reason")
+        with self._uow() as unit:
+            hotel = unit.hotels.get(hotel_id)
+            if hotel is None:
+                raise NotFoundError("hotel not found")
+            AuthorizationPolicy.require_hotel_manager(actor, hotel_id)
+            before = hotel.status.value
+            hotel.suspend(reason)
+            unit.hotels.update(hotel)
+            affected = tuple(
+                order
+                for order in unit.orders.list_by_hotel(hotel_id)
+                if order.status in {OrderStatus.PENDING, OrderStatus.CONFIRMED}
+            )
+            self._audit.append(
+                unit.logs,
+                actor,
+                action=OperationAction.SUSPEND_HOTEL,
+                target_type=TargetType.HOTEL,
+                target_id=hotel_id,
+                hotel_id=hotel_id,
+                before_status=before,
+                after_status=hotel.status.value,
+                reason=reason,
+            )
+        return ClosureImpact(hotel=hotel, affected_orders=affected)
+
+    @staticmethod
+    def _require_room(
+        repository: RoomTypeRepository,
+        room_type_id: str,
+    ) -> RoomType:
+        room_type = repository.get(room_type_id)
+        if room_type is None:
+            raise NotFoundError("room type not found")
+        return room_type

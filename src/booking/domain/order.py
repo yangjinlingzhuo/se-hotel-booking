@@ -135,6 +135,48 @@ class Order:
         self.contact_name = require_text(name, "contact_name")
         self.contact_phone = require_text(phone, "contact_phone")
 
+    def apply_change(
+        self,
+        *,
+        room_type_id: str,
+        check_in: date,
+        check_out: date,
+        room_count: int,
+        total_price: Money,
+        nights: tuple[OrderNight, ...],
+    ) -> None:
+        """Replace the stay snapshot and preserve the aggregate identity."""
+
+        if self.status not in {OrderStatus.PENDING, OrderStatus.CONFIRMED}:
+            raise InvalidStateTransition(
+                "the order no longer permits a stay change"
+            )
+        self.room_type_id = require_text(room_type_id, "room_type_id")
+        self.check_in = check_in
+        self.check_out = check_out
+        self.room_count = room_count
+        self.total_price = total_price
+        self.nights = tuple(nights)
+        self._validate_stay()
+
+    def extend_stay(
+        self,
+        *,
+        new_check_out: date,
+        new_total_price: Money,
+        additional_nights: tuple[OrderNight, ...],
+    ) -> None:
+        """Extend a stay and preserve prices already frozen in the order."""
+
+        if self.status not in {OrderStatus.CONFIRMED, OrderStatus.CHECKED_IN}:
+            raise InvalidStateTransition("the order cannot be extended")
+        if new_check_out <= self.check_out:
+            raise ValidationError("new check_out must extend the stay")
+        self.check_out = new_check_out
+        self.total_price = new_total_price
+        self.nights = self.nights + tuple(additional_nights)
+        self._validate_stay()
+
     def _transition(
         self,
         event: OrderEvent,

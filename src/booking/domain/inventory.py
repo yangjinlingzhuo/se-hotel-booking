@@ -71,6 +71,17 @@ class DailyInventory:
             )
         self.occupied -= count
 
+    def retain_early_checkout(self, count: int) -> None:
+        """Keep an early-departed room unavailable instead of reselling it."""
+
+        self._require_positive(count)
+        if self.occupied < count:
+            raise InventoryConflict(
+                "cannot close early more rooms than are occupied"
+            )
+        self.occupied -= count
+        self.blocked += count
+
     def block(self, count: int) -> None:
         self._require_positive(count)
         if self.available < count:

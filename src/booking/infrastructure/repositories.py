@@ -153,6 +153,22 @@ class SqliteHotelRepository:
             suspended_reason=row["suspended_reason"],
         )
 
+    def list_by_city(self, city: str) -> tuple[Hotel, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM hotels
+            WHERE city = ?
+            ORDER BY name
+            """,
+            (city,),
+        ).fetchall()
+        hotels: list[Hotel] = []
+        for row in rows:
+            hotel = self.get(row["hotel_id"])
+            if hotel is not None:
+                hotels.append(hotel)
+        return tuple(hotels)
+
     @staticmethod
     def _values(hotel: Hotel) -> tuple[object, ...]:
         return (
@@ -434,6 +450,41 @@ class SqliteOrderRepository:
         ).fetchone()
         return self._map(row)
 
+    def list_by_customer(self, customer_id: str) -> tuple[Order, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM orders
+            WHERE customer_id = ?
+            ORDER BY created_at DESC
+            """,
+            (customer_id,),
+        ).fetchall()
+        return self._map_many(rows)
+
+    def list_by_hotel(self, hotel_id: str) -> tuple[Order, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM orders
+            WHERE hotel_id = ?
+            ORDER BY created_at DESC
+            """,
+            (hotel_id,),
+        ).fetchall()
+        return self._map_many(rows)
+
+    def list_expired_pending(self, at: datetime) -> tuple[Order, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM orders
+            WHERE status = 'PENDING'
+              AND expires_at IS NOT NULL
+              AND expires_at <= ?
+            ORDER BY expires_at
+            """,
+            (_datetime_text(at),),
+        ).fetchall()
+        return self._map_many(rows)
+
     def _replace_nights(self, order: Order) -> None:
         self._connection.executemany(
             """
@@ -500,6 +551,14 @@ class SqliteOrderRepository:
             actual_check_in_at=_datetime_value(row["actual_check_in_at"]),
             actual_check_out_at=_datetime_value(row["actual_check_out_at"]),
             last_status_reason=row["last_status_reason"],
+        )
+
+    def _map_many(
+        self,
+        rows: list[sqlite3.Row],
+    ) -> tuple[Order, ...]:
+        return tuple(
+            order for row in rows if (order := self._map(row)) is not None
         )
 
     @staticmethod
@@ -577,6 +636,24 @@ class SqliteChangeRequestRepository:
             (order_id,),
         ).fetchone()
         return self._map(row)
+
+    def list_expired_pending(
+        self,
+        at: datetime,
+    ) -> tuple[ChangeRequest, ...]:
+        rows = self._connection.execute(
+            """
+            SELECT * FROM change_requests
+            WHERE status = 'PENDING'
+              AND expires_at IS NOT NULL
+              AND expires_at <= ?
+            ORDER BY expires_at
+            """,
+            (_datetime_text(at),),
+        ).fetchall()
+        return tuple(
+            request for row in rows if (request := self._map(row)) is not None
+        )
 
     def _replace_nights(self, request: ChangeRequest) -> None:
         self._connection.executemany(
@@ -719,3 +796,29 @@ class SqliteOperationLogRepository:
             )
             for row in rows
         )
+
+    def count_actions(
+        self,
+        *,
+        hotel_id: str,
+        action: str,
+        start: datetime,
+        end: datetime,
+    ) -> int:
+        row = self._connection.execute(
+            """
+            SELECT COUNT(*) AS action_count
+            FROM operation_logs
+            WHERE hotel_id = ?
+              AND action = ?
+              AND created_at >= ?
+              AND created_at < ?
+            """,
+            (
+                hotel_id,
+                action,
+                _datetime_text(start),
+                _datetime_text(end),
+            ),
+        ).fetchone()
+        return int(row["action_count"])

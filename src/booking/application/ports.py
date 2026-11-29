@@ -7,6 +7,7 @@ protocols, which keeps business rules independent from storage technology.
 from __future__ import annotations
 
 from datetime import date
+from datetime import datetime
 from typing import Protocol
 
 from booking.domain.change_request import ChangeRequest
@@ -32,6 +33,8 @@ class HotelRepository(Protocol):
     def update(self, hotel: Hotel) -> None: ...
 
     def get(self, hotel_id: str) -> Hotel | None: ...
+
+    def list_by_city(self, city: str) -> tuple[Hotel, ...]: ...
 
 
 class RoomTypeRepository(Protocol):
@@ -87,6 +90,12 @@ class OrderRepository(Protocol):
         self, customer_id: str, request_id: str
     ) -> Order | None: ...
 
+    def list_by_customer(self, customer_id: str) -> tuple[Order, ...]: ...
+
+    def list_by_hotel(self, hotel_id: str) -> tuple[Order, ...]: ...
+
+    def list_expired_pending(self, at: datetime) -> tuple[Order, ...]: ...
+
 
 class ChangeRequestRepository(Protocol):
     def add(self, request: ChangeRequest) -> None: ...
@@ -97,11 +106,24 @@ class ChangeRequestRepository(Protocol):
 
     def get_pending(self, order_id: str) -> ChangeRequest | None: ...
 
+    def list_expired_pending(
+        self, at: datetime
+    ) -> tuple[ChangeRequest, ...]: ...
+
 
 class OperationLogRepository(Protocol):
     def append(self, log: OperationLog) -> None: ...
 
     def list_for_order(self, order_id: str) -> tuple[OperationLog, ...]: ...
+
+    def count_actions(
+        self,
+        *,
+        hotel_id: str,
+        action: str,
+        start: datetime,
+        end: datetime,
+    ) -> int: ...
 
 
 class UnitOfWork(Protocol):
@@ -125,3 +147,21 @@ class UnitOfWork(Protocol):
     def commit(self) -> None: ...
 
     def rollback(self) -> None: ...
+
+
+class UnitOfWorkFactory(Protocol):
+    def __call__(self) -> UnitOfWork: ...
+
+
+class Clock(Protocol):
+    def now(self) -> datetime: ...
+
+
+class IdGenerator(Protocol):
+    def new_id(self) -> str: ...
+
+
+class PasswordHasher(Protocol):
+    def hash(self, password: str) -> str: ...
+
+    def verify(self, password: str, password_hash: str) -> bool: ...

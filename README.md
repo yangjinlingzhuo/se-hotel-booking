@@ -33,7 +33,23 @@
 - 实验一需求与过程材料已纳入仓库。
 - 实验二设计说明、UML 和 UI 原型已纳入仓库。
 - 实验三已完成报告框架、REQ-001～REQ-025 映射和验收基线。
-- 软件实现正在进行，最终代码位于 `src/booking/`。
+- 领域层的八个 UML 核心对象、订单七状态机和金额/日期值对象已落地。
+- SQLite 表结构、仓储端口、SQLite 仓储实现和 Unit of Work 已落地。
+- 当前领域及数据库测试共 15 个，全部通过。
+- 查询、预订、履约、改期、统计和界面等应用功能正在实现。
+
+## 代码架构
+
+详细的模块职责、UML 对象落点、数据库映射和设计参考见
+[`docs/implementation/代码架构说明.md`](docs/implementation/代码架构说明.md)。
+
+## 开发检查
+
+```bash
+python -m pytest
+black --check src tests
+flake8 src tests
+```
 
 ## 开发约定
 

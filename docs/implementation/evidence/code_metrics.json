@@ -1,0 +1,42 @@
+{
+  "领域层": {
+    "files": 15,
+    "total_lines": 1090,
+    "code_lines": 882
+  },
+  "应用层": {
+    "files": 18,
+    "total_lines": 2502,
+    "code_lines": 2252
+  },
+  "基础设施层": {
+    "files": 7,
+    "total_lines": 1673,
+    "code_lines": 1507
+  },
+  "表现层": {
+    "files": 2,
+    "total_lines": 887,
+    "code_lines": 782
+  },
+  "组装入口": {
+    "files": 1,
+    "total_lines": 105,
+    "code_lines": 97
+  },
+  "测试代码": {
+    "files": 12,
+    "total_lines": 1659,
+    "code_lines": 1472
+  },
+  "脚本工具": {
+    "files": 4,
+    "total_lines": 649,
+    "code_lines": 601
+  },
+  "生产代码合计": {
+    "files": 43,
+    "total_lines": 6257,
+    "code_lines": 5520
+  }
+}

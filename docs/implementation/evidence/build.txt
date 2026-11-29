@@ -1,0 +1,13 @@
+Processing /Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: se-hotel-booking
+  Building wheel for se-hotel-booking (pyproject.toml): started
+  Building wheel for se-hotel-booking (pyproject.toml): finished with status 'done'
+  Created wheel for se-hotel-booking: filename=se_hotel_booking-0.1.0-py3-none-any.whl size=55506 sha256=107565e659ffc94a0cdedbd11a43988b0beeb9ed301eb2ff3cc9c27428d9a23e
+  Stored in directory: /Users/yangjinlingzhuo/Library/Caches/pip/wheels/9c/3d/92/116ad1a469cf833dacb0dab5b666819f56551760618986ecad
+Successfully built se-hotel-booking
+Processing /tmp/se-hotel-wheel/se_hotel_booking-0.1.0-py3-none-any.whl
+Installing collected packages: se-hotel-booking
+Successfully installed se-hotel-booking-0.1.0
+BookingApplication

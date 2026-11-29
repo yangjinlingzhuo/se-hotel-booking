@@ -14,6 +14,23 @@ class SystemClock:
         return datetime.now(timezone.utc)
 
 
+class ManualClock:
+    """Controllable clock for repeatable command-line demonstrations."""
+
+    def __init__(self, current: datetime) -> None:
+        if current.tzinfo is None:
+            raise ValueError("clock must be timezone-aware")
+        self.current = current
+
+    def now(self) -> datetime:
+        return self.current
+
+    def set(self, value: datetime) -> None:
+        if value.tzinfo is None:
+            raise ValueError("clock must be timezone-aware")
+        self.current = value
+
+
 class UuidGenerator:
     def new_id(self) -> str:
         return str(uuid.uuid4())

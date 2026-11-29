@@ -1,0 +1,474 @@
+# CLI 最终验收记录
+
+生成时间：2026-11-29T16:28:35.267987+08:00
+说明：每一节均重新初始化演示数据库，并按命令指南实际操作。
+
+========================================================================
+场景一：查询、下单、确认、入住与退房
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ whoami
+王小明 | CUSTOMER | 13800000001 | hotel=-
+customer> $ help
+通用：login <alias> <password> | whoami | logout | clock <ISO> | hotels <city> | rooms <hotel_id> | quit
+顾客：search | offers | book | orders | show | cancel | change | contact
+员工：orders | confirm | reject | checkin | checkout | extend | noshow | changes | approve | reject_change | logs | audit | stats | inventory | price | stock | suspend | closure | exception | exceptions
+管理员：create_hotel | add_room | create_staff | reopen | stats <hotel_id> | orders <hotel_id> | expire_orders | expire_changes
+customer> $ hotels 杭州
+hotel-wakaba	旅笼·若叶家	杭州	ACTIVE	灵隐路 8 号
+hotel-yamabuki	汤宿·山吹庵	杭州	ACTIVE	青芝坞 1 号
+customer> $ rooms hotel-yamabuki
+room-yamabuki-double	山景双床房	双床	容量=2	温泉、早餐	ACTIVE
+room-yamabuki-garden	庭院大床房	大床	容量=2	早餐	ACTIVE
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ offers
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00
+customer> $ book 3 normal-001
+订单已创建：HB20261129D74175C6BE，状态=PENDING，金额=820.00
+customer> $ book 3 normal-001
+订单已创建：HB20261129D74175C6BE，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB20261129D74175C6BE	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ show 1
+订单号=HB20261129D74175C6BE
+状态=PENDING
+酒店=hotel-yamabuki
+房型=room-yamabuki-double
+日期=2026-12-10→2026-12-12
+间数=1
+金额=820.00
+联系人=王小明 13800000001
+确认期限=2026-11-29 08:58:35.702493+00:00
+实际入住=-
+实际退房=-
+customer> $ contact 1 王小明 13800000001
+联系人信息已更新。
+customer> $ logout
+已退出登录。
+guest> $ login staff2 Staff234!
+登录成功：若叶前台，角色=HOTEL_STAFF，酒店=hotel-wakaba
+hotel_staff> $ orders
+没有可见订单。
+hotel_staff> $ logout
+已退出登录。
+guest> $ login staff1 Staff123!
+登录成功：山吹前台，角色=HOTEL_STAFF，酒店=hotel-yamabuki
+hotel_staff> $ orders
+[1] HB20261129D74175C6BE	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+hotel_staff> $ show 1
+订单号=HB20261129D74175C6BE
+状态=PENDING
+酒店=hotel-yamabuki
+房型=room-yamabuki-double
+日期=2026-12-10→2026-12-12
+间数=1
+金额=820.00
+联系人=王小明 13800000001
+确认期限=2026-11-29 08:58:35.702493+00:00
+实际入住=-
+实际退房=-
+hotel_staff> $ confirm 1
+订单已确认，库存不重复扣减。
+hotel_staff> $ confirm 1
+错误：cannot apply CONFIRM to order in CONFIRMED state
+hotel_staff> $ inventory room-yamabuki-double 2026-12-10 2026-12-12
+2026-12-10	容量=2	停售=0	预订=1	在住=0	可售=1
+2026-12-11	容量=2	停售=0	预订=1	在住=0	可售=1
+hotel_staff> $ logs 1
+2026-11-29T08:28:35.702493+00:00	BOOK	-->PENDING	SUCCESS	
+2026-11-29T08:28:35.702493+00:00	CHANGE_CONTACT	-->-	SUCCESS	contact details changed
+2026-11-29T08:28:35.702493+00:00	CONFIRM_ORDER	PENDING->CONFIRMED	SUCCESS	
+hotel_staff> $ audit action=CONFIRM_ORDER target_type=ORDER
+2026-11-29T08:28:35.702493+00:00	user-staff-1	hotel-yamabuki	CONFIRM_ORDER	ORDER:392231b7-a584-424b-bc3e-f9fd71b640c4	PENDING->CONFIRMED	SUCCESS	
+hotel_staff> $ stats
+当前订单=1 当前间夜=2 预计金额=820.00
+完成订单=0 历史间夜=0 历史金额=0 今日取消=0
+当前	2026-12-10	room-yamabuki-double	间夜=1	金额=400.00
+当前	2026-12-11	room-yamabuki-double	间夜=1	金额=420.00
+hotel_staff> $ clock 2026-12-10T08:00:00+00:00
+演示时间已设置：2026-12-10T08:00:00+00:00
+hotel_staff> $ checkin 1
+入住成功，预订库存已转为在住占用。
+hotel_staff> $ inventory room-yamabuki-double 2026-12-10 2026-12-12
+2026-12-10	容量=2	停售=0	预订=0	在住=1	可售=1
+2026-12-11	容量=2	停售=0	预订=0	在住=1	可售=1
+hotel_staff> $ clock 2026-12-12T04:00:00+00:00
+演示时间已设置：2026-12-12T04:00:00+00:00
+hotel_staff> $ checkout 1
+退房成功。提前退房产生的剩余库存不会自动重新销售。
+hotel_staff> $ orders
+[1] HB20261129D74175C6BE	2026-12-10→2026-12-12	COMPLETED	房型=room-yamabuki-double	间数=1	金额=820.00
+hotel_staff> $ stats
+当前订单=0 当前间夜=0 预计金额=0
+完成订单=1 历史间夜=2 历史金额=820.00 今日取消=0
+历史	2026-12-10	room-yamabuki-double	间夜=1	金额=400.00
+历史	2026-12-11	room-yamabuki-double	间夜=1	金额=420.00
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+场景二：顾客取消与酒店拒绝
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 cancel-001
+订单已创建：HB2026112988DE6340C6，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB2026112988DE6340C6	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ cancel 1 行程变化
+订单已取消，全部夜晚库存已释放。
+customer> $ orders
+[1] HB2026112988DE6340C6	2026-12-10→2026-12-12	CANCELLED	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 reject-001
+订单已创建：HB20261129CEBB9D3D9D，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB20261129CEBB9D3D9D	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+[2] HB2026112988DE6340C6	2026-12-10→2026-12-12	CANCELLED	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ logout
+已退出登录。
+guest> $ login staff1 Staff123!
+登录成功：山吹前台，角色=HOTEL_STAFF，酒店=hotel-yamabuki
+hotel_staff> $ orders
+[1] HB20261129CEBB9D3D9D	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+[2] HB2026112988DE6340C6	2026-12-10→2026-12-12	CANCELLED	房型=room-yamabuki-double	间数=1	金额=820.00
+hotel_staff> $ reject 1 房态调整
+订单已拒绝，全部夜晚库存已释放。
+hotel_staff> $ inventory room-yamabuki-double 2026-12-10 2026-12-12
+2026-12-10	容量=2	停售=0	预订=0	在住=0	可售=2
+2026-12-11	容量=2	停售=0	预订=0	在住=0	可售=2
+hotel_staff> $ logs 1
+2026-11-29T08:28:36.276663+00:00	BOOK	-->PENDING	SUCCESS	
+2026-11-29T08:28:36.276663+00:00	REJECT_ORDER	PENDING->REJECTED	SUCCESS	房态调整
+hotel_staff> $ audit action=REJECT_ORDER
+2026-11-29T08:28:36.276663+00:00	user-staff-1	hotel-yamabuki	REJECT_ORDER	ORDER:a7baa66f-9910-4c4a-a328-898a74d2f3ff	PENDING->REJECTED	SUCCESS	房态调整
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+场景三：改期批准
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 change-001
+订单已创建：HB20261129821C7CDA17，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB20261129821C7CDA17	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ search 杭州 2026-12-11 2026-12-13 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=690.00 可售=2 晚价：2026-12-11=340.00 + 2026-12-12=350.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=770.00 可售=2 晚价：2026-12-11=380.00 + 2026-12-12=390.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=850.00 可售=1 晚价：2026-12-11=420.00 + 2026-12-12=430.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ change 1 3
+改期申请已创建：df570ea2-7471-4a06-b93c-57515534c0c6，状态=PENDING，新报价=850.00
+customer> $ logout
+已退出登录。
+guest> $ login staff1 Staff123!
+登录成功：山吹前台，角色=HOTEL_STAFF，酒店=hotel-yamabuki
+hotel_staff> $ changes
+[1] df570ea2-7471-4a06-b93c-57515534c0c6	订单=e0fd75c3-4f12-4b2d-9f88-2de4cbddcbe7	PENDING	2026-12-11→2026-12-13	房型=room-yamabuki-double	报价=850.00
+hotel_staff> $ approve 1
+改期已批准，新旧日期库存差额已整体替换。
+hotel_staff> $ orders
+[1] HB20261129821C7CDA17	2026-12-11→2026-12-13	PENDING	房型=room-yamabuki-double	间数=1	金额=850.00
+hotel_staff> $ show 1
+订单号=HB20261129821C7CDA17
+状态=PENDING
+酒店=hotel-yamabuki
+房型=room-yamabuki-double
+日期=2026-12-11→2026-12-13
+间数=1
+金额=850.00
+联系人=王小明 13800000001
+确认期限=2026-11-29 08:58:36.793540+00:00
+实际入住=-
+实际退房=-
+hotel_staff> $ inventory room-yamabuki-double 2026-12-10 2026-12-13
+2026-12-10	容量=2	停售=0	预订=0	在住=0	可售=2
+2026-12-11	容量=2	停售=0	预订=1	在住=0	可售=1
+2026-12-12	容量=2	停售=0	预订=1	在住=0	可售=1
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+场景四：改期拒绝
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 change-reject-001
+订单已创建：HB2026112991BBC44172，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB2026112991BBC44172	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ search 杭州 2026-12-11 2026-12-13 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=690.00 可售=2 晚价：2026-12-11=340.00 + 2026-12-12=350.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=770.00 可售=2 晚价：2026-12-11=380.00 + 2026-12-12=390.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=850.00 可售=1 晚价：2026-12-11=420.00 + 2026-12-12=430.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ change 1 2
+改期申请已创建：f9d86c43-0587-4ae8-b291-36bf05c40301，状态=PENDING，新报价=770.00
+customer> $ logout
+已退出登录。
+guest> $ login staff1 Staff123!
+登录成功：山吹前台，角色=HOTEL_STAFF，酒店=hotel-yamabuki
+hotel_staff> $ changes
+[1] f9d86c43-0587-4ae8-b291-36bf05c40301	订单=55679f1f-d020-41c5-a794-51d97b97b7d9	PENDING	2026-12-11→2026-12-13	房型=room-yamabuki-garden	报价=770.00
+hotel_staff> $ reject_change 1 新房型不符合顾客人数
+改期申请已拒绝，原订单方案保持有效。
+hotel_staff> $ orders
+[1] HB2026112991BBC44172	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+hotel_staff> $ show 1
+订单号=HB2026112991BBC44172
+状态=PENDING
+酒店=hotel-yamabuki
+房型=room-yamabuki-double
+日期=2026-12-10→2026-12-12
+间数=1
+金额=820.00
+联系人=王小明 13800000001
+确认期限=2026-11-29 08:58:37.296859+00:00
+实际入住=-
+实际退房=-
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+场景五：角色隔离
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 private-001
+订单已创建：HB202611299ECBC9CE67，状态=PENDING，金额=820.00
+customer> $ orders
+[1] HB202611299ECBC9CE67	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+customer> $ logout
+已退出登录。
+guest> $ login customer2 Guest234!
+登录成功：李佳宁，角色=CUSTOMER，酒店=-
+customer> $ orders
+没有可见订单。
+customer> $ cancel 1 越权测试
+错误：订单编号超出范围，请先执行 orders
+customer> $ logout
+已退出登录。
+guest> $ login staff2 Staff234!
+登录成功：若叶前台，角色=HOTEL_STAFF，酒店=hotel-wakaba
+hotel_staff> $ orders
+没有可见订单。
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+场景六：延住、价格库存、局部停业与异常联系
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+[2] 汤宿·山吹庵 / 庭院大床房 总价=740.00 可售=2 晚价：2026-12-10=360.00 + 2026-12-11=380.00
+[3] 汤宿·山吹庵 / 山景双床房 总价=820.00 可售=2 晚价：2026-12-10=400.00 + 2026-12-11=420.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 3 boundary-001
+订单已创建：HB20261129A1B5E9B26B，状态=PENDING，金额=820.00
+customer> $ logout
+已退出登录。
+guest> $ login staff1 Staff123!
+登录成功：山吹前台，角色=HOTEL_STAFF，酒店=hotel-yamabuki
+hotel_staff> $ orders
+[1] HB20261129A1B5E9B26B	2026-12-10→2026-12-12	PENDING	房型=room-yamabuki-double	间数=1	金额=820.00
+hotel_staff> $ confirm 1
+订单已确认，库存不重复扣减。
+hotel_staff> $ extend 1 2026-12-13
+延住成功，新增夜晚使用当前库存和价格快照。
+hotel_staff> $ price room-yamabuki-double 2026-12-10 410
+价格已更新：2026-12-10 410.00
+hotel_staff> $ stock room-yamabuki-double 2026-12-11 2 0
+库存已更新：2026-12-11 容量=2 停售=0 可售=1
+hotel_staff> $ inventory room-yamabuki-double 2026-12-10 2026-12-13
+2026-12-10	容量=2	停售=0	预订=1	在住=0	可售=1
+2026-12-11	容量=2	停售=0	预订=1	在住=0	可售=1
+2026-12-12	容量=2	停售=0	预订=1	在住=0	可售=1
+hotel_staff> $ suspend hotel-yamabuki 设备检修
+酒店已停业；受影响待处理订单=1；旧订单未被自动取消。
+hotel_staff> $ reopen hotel-yamabuki
+酒店已恢复营业：hotel-yamabuki
+hotel_staff> $ closure hotel-yamabuki 2026-12-11 2026-12-13 局部设备检修
+停业区间已登记；受影响订单=1；旧订单保持原状态。
+hotel_staff> $ exception 1 CUSTOMER_AGREED_CANCEL "局部停业" "已电话联系顾客 13800000001 并同意取消"
+联系记录已保存：8b5c1369-ba6e-4871-8d53-7951ef0dbfdc；处理结果=CUSTOMER_AGREED_CANCEL
+hotel_staff> $ exceptions 1
+2026-11-29T08:28:38.391226+00:00	局部停业	已电话联系顾客 13800000001 并同意取消	CUSTOMER_AGREED_CANCEL	处理人=user-staff-1
+hotel_staff> $ audit action=RECORD_EXCEPTION target_type=ORDER
+2026-11-29T08:28:38.391226+00:00	user-staff-1	hotel-yamabuki	RECORD_EXCEPTION	ORDER:32d23941-f754-41a5-b6be-1c799634db6f	CONFIRMED->CANCELLED	SUCCESS	局部停业; 已电话联系顾客 138****0001 并同意取消
+hotel_staff> $ stats
+当前订单=0 当前间夜=0 预计金额=0
+完成订单=0 历史间夜=0 历史金额=0 今日取消=0
+hotel_staff> $ logout
+已退出登录。
+guest> $ login customer1 Guest123!
+登录成功：王小明，角色=CUSTOMER，酒店=-
+customer> $ search 杭州 2026-12-10 2026-12-12 2
+[1] 旅笼·若叶家 / 若叶双床房 总价=670.00 可售=2 晚价：2026-12-10=330.00 + 2026-12-11=340.00
+当前账号：王小明。使用 book <编号> <request_id> 下单。
+customer> $ book 1 noshow-001
+订单已创建：HB202611290C32E362B6，状态=PENDING，金额=670.00
+customer> $ logout
+已退出登录。
+guest> $ login staff2 Staff234!
+登录成功：若叶前台，角色=HOTEL_STAFF，酒店=hotel-wakaba
+hotel_staff> $ orders
+[1] HB202611290C32E362B6	2026-12-10→2026-12-12	PENDING	房型=room-wakaba-twin	间数=1	金额=670.00
+hotel_staff> $ confirm 1
+订单已确认，库存不重复扣减。
+hotel_staff> $ clock 2026-12-10T18:00:00+00:00
+演示时间已设置：2026-12-10T18:00:00+00:00
+hotel_staff> $ noshow 1 02:10已电话联系顾客并登记未到店
+未到店已人工登记并取消，库存已释放。
+hotel_staff> $ orders
+[1] HB202611290C32E362B6	2026-12-10→2026-12-12	CANCELLED	房型=room-wakaba-twin	间数=1	金额=670.00
+hotel_staff> $ inventory room-wakaba-twin 2026-12-10 2026-12-12
+2026-12-10	容量=2	停售=0	预订=0	在住=0	可售=2
+2026-12-11	容量=2	停售=0	预订=0	在住=0	可售=2
+hotel_staff> $ logout
+已退出登录。
+guest> $ quit
+再见。
+
+========================================================================
+管理员命令
+========================================================================
+演示数据库已就绪：/Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/data/cli_evidence.sqlite
+演示账号：
+  admin      13000000001 Admin123!  管理员
+  staff1     13900000001 Staff123!  山吹庵员工
+  staff2     13900000002 Staff234!  若叶家员工
+  customer1  13800000001 Guest123!  顾客王小明
+  customer2  13800000002 Guest234!  顾客李佳宁
+
+酒店预订命令行。输入 help 查看命令，输入 quit 退出。
+guest> $ login admin Admin123!
+登录成功：平台管理员，角色=PLATFORM_ADMIN，酒店=-
+platform_admin> $ hotels 杭州
+hotel-wakaba	旅笼·若叶家	杭州	ACTIVE	灵隐路 8 号
+hotel-yamabuki	汤宿·山吹庵	杭州	ACTIVE	青芝坞 1 号
+platform_admin> $ rooms hotel-yamabuki
+room-yamabuki-double	山景双床房	双床	容量=2	温泉、早餐	ACTIVE
+room-yamabuki-garden	庭院大床房	大床	容量=2	早餐	ACTIVE
+platform_admin> $ create_hotel 测试酒店 杭州 测试路9号 0571-12345678
+酒店已创建：7089a471-8298-4d72-bc0e-5942d18340b3
+platform_admin> $ add_room hotel-yamabuki 测试房型 大床 2 早餐
+房型已创建：6e6c4557-364f-461b-a668-6cdb0d837316
+platform_admin> $ create_staff hotel-yamabuki 测试员工 13900000009 Staff999!
+员工账号已创建：d1803e6c-0c46-4f90-b306-c1b4233f4a44
+platform_admin> $ orders hotel-yamabuki
+没有可见订单。
+platform_admin> $ stats hotel-yamabuki
+当前订单=0 当前间夜=0 预计金额=0
+完成订单=0 历史间夜=0 历史金额=0 今日取消=0
+platform_admin> $ suspend hotel-yamabuki 维护
+酒店已停业；受影响待处理订单=0；旧订单未被自动取消。
+platform_admin> $ reopen hotel-yamabuki
+酒店已恢复营业：hotel-yamabuki
+platform_admin> $ expire_orders
+已处理超时订单 0 个。
+platform_admin> $ expire_changes
+已处理超时改期申请 0 个。
+platform_admin> $ logout
+已退出登录。
+guest> $ quit
+再见。
+

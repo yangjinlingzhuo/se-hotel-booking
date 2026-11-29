@@ -458,7 +458,7 @@ class SqliteOrderRepository:
             """
             SELECT * FROM orders
             WHERE customer_id = ?
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, rowid DESC
             """,
             (customer_id,),
         ).fetchall()
@@ -469,7 +469,7 @@ class SqliteOrderRepository:
             """
             SELECT * FROM orders
             WHERE hotel_id = ?
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, rowid DESC
             """,
             (hotel_id,),
         ).fetchall()

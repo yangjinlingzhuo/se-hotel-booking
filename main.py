@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,10 @@ from booking.bootstrap import BookingApplication  # noqa: E402
 from booking.infrastructure.demo_seed import (  # noqa: E402
     DEMO_ACCOUNTS,
     initialize_demo_database,
+)
+from booking.infrastructure.runtime import (  # noqa: E402
+    ManualClock,
+    SystemClock,
 )
 from booking.presentation.cli import BookingShell  # noqa: E402
 
@@ -58,8 +63,13 @@ def main() -> int:
             )
         return 0
 
-    application = BookingApplication.create(database_path)
-    BookingShell(application).cmdloop()
+    demo_clock = ManualClock(SystemClock().now())
+    application = BookingApplication.create(database_path, clock=demo_clock)
+    BookingShell(
+        application,
+        demo_clock,
+        echo_commands=os.environ.get("BOOKING_ECHO_COMMANDS") == "1",
+    ).cmdloop()
     return 0
 
 

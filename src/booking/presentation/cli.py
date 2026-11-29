@@ -26,14 +26,23 @@ from booking.domain.enums import (
 from booking.domain.order import Order
 from booking.domain.values import Money
 from booking.infrastructure.demo_seed import DEMO_ACCOUNTS
+from booking.infrastructure.runtime import ManualClock
 
 
 class BookingShell(cmd.Cmd):
     intro = "酒店预订命令行。输入 help 查看命令，输入 quit 退出。"
 
-    def __init__(self, application: BookingApplication) -> None:
+    def __init__(
+        self,
+        application: BookingApplication,
+        clock: ManualClock | None = None,
+        *,
+        echo_commands: bool = False,
+    ) -> None:
         super().__init__()
         self.application = application
+        self.clock = clock
+        self.echo_commands = echo_commands
         self.session: SessionContext | None = None
         self._offers: list[RoomOffer] = []
         self._orders: list[Order] = []
@@ -54,6 +63,11 @@ class BookingShell(cmd.Cmd):
 
     def emptyline(self) -> bool:
         return False
+
+    def precmd(self, line: str) -> str:
+        if self.echo_commands and line.strip():
+            print(f"$ {line}")
+        return line
 
     def do_login(self, line: str) -> None:
         """login <alias|phone> <password>"""
@@ -82,6 +96,20 @@ class BookingShell(cmd.Cmd):
             f"{session.name} | {session.role.value} | "
             f"{session.phone} | hotel={session.hotel_id or '-'}"
         )
+
+    def do_clock(self, line: str) -> None:
+        """clock <ISO datetime> — 设置可重复演示时间。"""
+
+        self._require_login()
+        if self.clock is None:
+            raise ValueError("当前运行模式不支持修改时间")
+        token = self._args(
+            line,
+            1,
+            "clock <ISO datetime>",
+        )[0]
+        self.clock.set(datetime.fromisoformat(token))
+        print(f"演示时间已设置：{self.clock.now().isoformat()}")
 
     def do_logout(self, line: str) -> None:
         """logout — 退出当前账号。"""
@@ -762,7 +790,7 @@ class BookingShell(cmd.Cmd):
             return super().do_help(arg)
         print(
             "通用：login <alias> <password> | whoami | logout | "
-            "hotels <city> | rooms <hotel_id> | quit"
+            "clock <ISO> | hotels <city> | rooms <hotel_id> | quit"
         )
         print(
             "顾客：search | offers | book | orders | show | cancel | "

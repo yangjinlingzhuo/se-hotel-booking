@@ -1,0 +1,4 @@
+........................................................................ [ 80%]
+..................                                                       [100%]
+- generated xml file: /Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/docs/implementation/evidence/pytest.xml -
+90 passed in 3.33s

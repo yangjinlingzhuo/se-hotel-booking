@@ -190,9 +190,9 @@ class CatalogService:
             else:
                 inventory = current
                 inventory.set_capacity(capacity)
-                if blocked >= inventory.blocked:
+                if blocked > inventory.blocked:
                     inventory.block(blocked - inventory.blocked)
-                else:
+                elif blocked < inventory.blocked:
                     inventory.unblock(inventory.blocked - blocked)
             unit.inventory.upsert(inventory)
             self._audit.append(

@@ -1,0 +1,39 @@
+origin	https://github.com/yangjinlingzhuo/se-hotel-booking.git (fetch)
+origin	https://github.com/yangjinlingzhuo/se-hotel-booking.git (push)
+* codex/lab3 fbbe021 [origin/codex/lab3] 补齐剩余业务边界、隐私、性能与易用性校验
+  main       fbbe021 [origin/main] 补齐剩余业务边界、隐私、性能与易用性校验
+fbbe021	2026-11-29T15:55:29+08:00	补齐剩余业务边界、隐私、性能与易用性校验
+9a2b130	2026-11-29T15:42:07+08:00	补齐P0需求边界与事务恢复验证
+89ca505	2026-11-29T15:32:08+08:00	重整命令行指南的角色命令与场景章节
+4ca95a0	2026-11-29T15:23:06+08:00	将演示顾客姓名调整为中文姓名
+f8aff64	2026-11-29T15:20:06+08:00	补充命令行运行环境说明
+4cf2b71	2026-11-29T15:19:40+08:00	忽略SQLite临时WAL文件
+d712a3f	2026-11-29T15:15:20+08:00	增加演示数据库与角色化命令行验收工具
+18668c6	2026-11-29T14:37:55+08:00	实现查询预订履约改期统计与审计应用服务
+19ee9dc	2026-11-29T14:21:45+08:00	实现领域模型、订单状态机与SQLite仓储框架
+ad7f7e9	2026-11-29T14:08:50+08:00	整合实验三材料到统一酒店预订项目
+b01a9d3	2026-11-05T18:36:28+08:00	将设计说明源文件更名为软件设计与建模说明
+26567e3	2026-11-05T18:17:31+08:00	修复实验报告 Markdown 的 YAML 头
+765c465	2026-11-05T18:11:26+08:00	精简 README，仅保留项目说明与目录结构
+ed39629	2026-11-05T17:57:13+08:00	整合实验二到 docs/design，并说明 CMS 本地打包
+59f0437	2026-11-05T16:33:33+08:00	人工反馈+AI修改(lab2): 时序图英文化并删除 alt 分支
+## codex/lab3...origin/codex/lab3
+ M docs/implementation/evidence/black.txt
+ M docs/implementation/evidence/pytest.xml
+ M docs/implementation/evidence/search_benchmark.json
+ M "docs/implementation/\345\221\275\344\273\244\350\241\214\351\252\214\346\224\266\346\214\207\345\215\227.md"
+ M "docs/implementation/\345\256\236\351\252\214\344\270\211\346\212\245\345\221\212.md"
+ M main.py
+ M src/booking/application/catalog.py
+ M src/booking/bootstrap.py
+ M src/booking/infrastructure/repositories.py
+ M src/booking/infrastructure/runtime.py
+ M src/booking/presentation/cli.py
+?? docs/implementation/evidence/build.txt
+?? docs/implementation/evidence/cli_acceptance.txt
+?? docs/implementation/evidence/code_metrics.json
+?? docs/implementation/evidence/code_metrics.txt
+?? docs/implementation/evidence/git.txt
+?? docs/implementation/evidence/pytest.txt
+?? scripts/count_lines.py
+?? scripts/run_cli_evidence.py

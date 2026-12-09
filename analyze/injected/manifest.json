@@ -22,6 +22,14 @@
       "sha256": "adc7a8db1ed57c9bea83b908528c3e2a7c18161bd62af485185bdd051b0c1ae5",
       "tests": 5,
       "failures": 5
+    },
+    "chatgpt_raw_response": {
+      "path": "analyze/injected/ChatGPT/raw-response.json",
+      "sha256": "7c67f92262a1cda5985e007f74b99f7e071a6ee5c67978e07bfc06a6897eae48"
+    },
+    "chatgpt_selected_findings": {
+      "path": "analyze/injected/ChatGPT/selected_findings.json",
+      "sha256": "fde25daeb3de1cf7edc66a85b3134d753e4dea4319e81697e1f88a9ca9458072"
     }
   },
   "completed_tools": {
@@ -36,8 +44,22 @@
       "seeded_true_positives": ["INJ-005"],
       "seeded_false_negatives": ["INJ-001", "INJ-002", "INJ-003", "INJ-004"],
       "unrelated_false_positive": true
+    },
+    "ChatGPT": {
+      "model": "Composer 2.5",
+      "raw_findings": 9,
+      "selected_true_positives": [
+        "INJ-001",
+        "INJ-002",
+        "INJ-003",
+        "INJ-004",
+        "INJ-005"
+      ],
+      "seeded_false_negatives": [],
+      "project_context_false_positive_count": 1,
+      "additional_candidate_count": 3
     }
   },
-  "pending_tools": ["ChatGPT", "ESBMC"],
+  "pending_tools": ["ESBMC"],
   "repair_started": false
 }

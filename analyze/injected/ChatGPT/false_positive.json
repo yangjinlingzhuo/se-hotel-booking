@@ -1,0 +1,12 @@
+{
+  "1": {
+    "llm_id": "LLM-004",
+    "injected_id": null,
+    "CWE": "CWE-22",
+    "name": "path_traversal_over_report",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "64",
+    "At": "stream = open(path, encoding=\"utf-8\")",
+    "reason": "在本次项目上下文中不成立。该函数没有生产调用路径，也没有从 CLI、HTTP、数据库或其他不可信输入到达 path 的实际数据流。任意路径读取风险只有在未来把不可信外部路径传入该实验函数时才成立，因此不作为当前版本的真实缺陷。"
+  }
+}

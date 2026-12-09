@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "purpose": "保留超出 5 个实验名额、但值得后续人工核验的项目问题。",
+    "count": 3
+  },
+  "findings": {
+    "1": {
+      "llm_id": "LLM-003",
+      "CWE": "CWE-840",
+      "name": "change_quote_ignores_current_order_reservation",
+      "File": "src/booking/application/changes.py",
+      "Line": "81",
+      "At": "offer = quote_room(...)",
+      "status": "needs_manual_test",
+      "reason": "改期报价发生在库存差额应用之前。满房日期上净增量为零的合法改期可能因本订单现有 reserved 占用被 quote_room 拒绝。应增加满房场景回归测试确认。"
+    },
+    "2": {
+      "llm_id": "LLM-008",
+      "CWE": "CWE-840",
+      "name": "checked_in_agree_cancel_state_mismatch",
+      "File": "src/booking/application/exceptions.py",
+      "Line": "79",
+      "At": "if resolution is ExceptionResolution.CUSTOMER_AGREED_CANCEL:",
+      "status": "needs_manual_test",
+      "reason": "CHECKED_IN 未被前置条件排除，但订单状态机不允许 CHECKED_IN 直接 CANCEL，且 _release_stay 只释放 reserved。需要验证该 resolution 是否应允许用于 CHECKED_IN 订单。"
+    },
+    "3": {
+      "llm_id": "LLM-009",
+      "CWE": "CWE-390",
+      "name": "broad_exception_caught",
+      "File": "src/booking/presentation/cli.py",
+      "Line": "60",
+      "At": "except Exception as error:",
+      "status": "confirmed_low_priority",
+      "reason": "表现层统一捕获 Exception 可以保持 CLI 存活，但会掩盖编程错误。该问题与此前 Pylint W0718 结论一致。"
+    }
+  }
+}

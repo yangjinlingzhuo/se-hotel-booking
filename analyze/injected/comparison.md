@@ -5,8 +5,8 @@
 - 分支：`lab4-injected-defects`
 - 基线提交：`ecbcb159eb5b81d5f76dc0a9efed6455010be78a`
 - 缺陷状态：已植入，尚未修复
-- 已运行工具：Bandit 1.9.4、Pylint 4.1.5
-- 待运行工具：大模型分析、形式化验证
+- 已运行工具：Bandit 1.9.4、Pylint 4.1.5、Composer 2.5
+- 待运行工具：形式化验证
 
 ## Ground truth
 
@@ -62,14 +62,36 @@ Pylint 在植入版本中新增一条与植入缺陷相关的消息：
 
 Pylint 能从控制流和调用形式判断资源管理不规范，但核心规则不以安全漏洞分类为目标，因此未识别三个安全缺陷和一个空值缺陷。
 
+## Composer 2.5 结果
+
+Composer 2.5 的原始审查报告包含 9 条结果。按实验“每个工具最多检查 5 个不同问题”的限额，优先选择与 5 个植入缺陷一一对应的结果。
+
+| 模型编号 | 植入编号 | 缺陷 | 人工结论 |
+|---|---|---|---|
+| LLM-001 | INJ-001 | SQL 注入 | 真报 |
+| LLM-002 | INJ-002 | 命令注入 | 真报 |
+| LLM-006 | INJ-003 | MD5 弱哈希 | 真报 |
+| LLM-005 | INJ-004 | None 解引用 | 真报 |
+| LLM-007 | INJ-005 | 文件资源泄漏 | 真报 |
+
+统计：
+
+- 成功发现植入缺陷：5/5。
+- 植入缺陷漏报：0。
+- 额外报告路径遍历 `LLM-004`：当前项目没有把不可信外部路径传入该实验函数，判为误报。
+- 额外保留三个超出实验名额的候选：改期库存报价、已入住订单同意取消、CLI 捕获过宽异常。
+
+Composer 2.5 能结合类型标注、资源生命周期和业务状态机发现植入缺陷。其代价是原始报告超过 5 条，并包含一条未建立完整不可信输入路径的保守扩展。
+
 ## 当前结论
 
 | 工具 | 真报植入缺陷 | 漏报植入缺陷 | 明显误报 |
 |---|---:|---:|---:|
 | Bandit | 3 | 2 | 1 |
 | Pylint | 1 | 4 | 1 |
+| Composer 2.5 | 5 | 0 | 1 |
 
-当前结果只比较了 Bandit 和 Pylint。大模型分析和形式化验证必须在同一个未修复版本上运行，之后才能形成完整工具对比。
+当前结果已经比较了 Bandit、Pylint 和 Composer 2.5。形式化验证必须在同一个未修复版本上运行，之后才能形成完整工具对比。
 
 ## 证据
 
@@ -79,3 +101,7 @@ Pylint 能从控制流和调用形式判断资源管理不规范，但核心规�
 - `Pylint/raw.json`、`Pylint/raw.txt`：Pylint 完整结果。
 - `Bandit/true_positive.json`、`Bandit/false_positive.json`：Bandit 人工判定。
 - `Pylint/true_positive.json`、`Pylint/false_positive.json`：Pylint 人工判定。
+- `ChatGPT/raw-response.json`：Composer 2.5 的完整原始回复。
+- `ChatGPT/selected_findings.json`：按实验限额选出的 5 条结果。
+- `ChatGPT/true_positive.json`、`ChatGPT/false_positive.json`：大模型结果的人工判定。
+- `ChatGPT/additional_findings.json`：超出 5 个名额的额外候选。

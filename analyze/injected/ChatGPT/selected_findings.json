@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "source": "analyze/injected/ChatGPT/raw-response.json",
+    "version": "injected",
+    "commit": "559bde30a8b1bd3681856a14b87f820174ba64c0",
+    "selection_rule": "选择直接对应 5 个植入缺陷且类型互不重复的结果。",
+    "selected_count": 5
+  },
+  "findings": {
+    "1": {
+      "llm_id": "LLM-001",
+      "injected_id": "INJ-001",
+      "CWE": "CWE-89",
+      "name": "sql_injection",
+      "File": "src/booking/analysis/injected_defects.py",
+      "Line": "27",
+      "At": "f\"WHERE display_name = '{candidate}'\"",
+      "severity": "High",
+      "confidence": "High",
+      "verdict": "true_positive"
+    },
+    "2": {
+      "llm_id": "LLM-002",
+      "injected_id": "INJ-002",
+      "CWE": "CWE-78",
+      "name": "os_command_injection",
+      "File": "src/booking/analysis/injected_defects.py",
+      "Line": "39",
+      "At": "command = f\"cp {source} {destination}\"",
+      "severity": "High",
+      "confidence": "High",
+      "verdict": "true_positive"
+    },
+    "3": {
+      "llm_id": "LLM-006",
+      "injected_id": "INJ-003",
+      "CWE": "CWE-327",
+      "name": "weak_hash_md5",
+      "File": "src/booking/analysis/injected_defects.py",
+      "Line": "52",
+      "At": "return hashlib.md5(secret.encode(\"utf-8\")).hexdigest()",
+      "severity": "Medium",
+      "confidence": "High",
+      "verdict": "true_positive"
+    },
+    "4": {
+      "llm_id": "LLM-005",
+      "injected_id": "INJ-004",
+      "CWE": "CWE-476",
+      "name": "none_dereference",
+      "File": "src/booking/analysis/injected_defects.py",
+      "Line": "58",
+      "At": "return booking.amount",
+      "severity": "Medium",
+      "confidence": "High",
+      "verdict": "true_positive"
+    },
+    "5": {
+      "llm_id": "LLM-007",
+      "injected_id": "INJ-005",
+      "CWE": "CWE-772",
+      "name": "resource_leak_unclosed_file",
+      "File": "src/booking/analysis/injected_defects.py",
+      "Line": "64",
+      "At": "stream = open(path, encoding=\"utf-8\")",
+      "severity": "Medium",
+      "confidence": "High",
+      "verdict": "true_positive"
+    }
+  }
+}

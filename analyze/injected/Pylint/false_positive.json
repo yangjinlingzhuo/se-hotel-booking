@@ -1,0 +1,15 @@
+{
+  "1": {
+    "injected_id": null,
+    "CWE": "N/A",
+    "name": "unused-argument",
+    "pylint_rule": "W0613",
+    "File": "src/booking/presentation/cli.py",
+    "Line": "91",
+    "At": "def do_whoami(self, line: str) -> None:",
+    "type": "warning",
+    "report_count": 8,
+    "affected_lines": [91, 114, 191, 302, 759, 766, 773, 784],
+    "reason": "误报。这些方法由 cmd.Cmd 固定以 do_* 回调方式调用，line 参数属于框架接口；不读取命令文本并不构成缺陷。"
+  }
+}

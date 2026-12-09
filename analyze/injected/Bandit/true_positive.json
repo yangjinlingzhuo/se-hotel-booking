@@ -1,0 +1,38 @@
+{
+  "1": {
+    "injected_id": "INJ-001",
+    "CWE": "CWE-89",
+    "name": "sql_injection",
+    "bandit_rule": "B608",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "26",
+    "At": "f\"WHERE display_name = '{candidate}'\"",
+    "severity": "Medium",
+    "confidence": "Low",
+    "reason": "真实报告。Bandit 正确识别用户输入被直接拼入 SQL 文本，复现测试证明该输入可改变查询条件。"
+  },
+  "2": {
+    "injected_id": "INJ-002",
+    "CWE": "CWE-78",
+    "name": "os_command_injection",
+    "bandit_rule": "B602",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "42",
+    "At": "shell=True",
+    "severity": "High",
+    "confidence": "High",
+    "reason": "真实报告。Bandit 正确识别 subprocess 使用 shell=True，复现测试证明目标参数中的 shell 语法会被执行。"
+  },
+  "3": {
+    "injected_id": "INJ-003",
+    "CWE": "CWE-327",
+    "name": "weak_hash_md5",
+    "bandit_rule": "B324",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "52",
+    "At": "return hashlib.md5(secret.encode(\"utf-8\")).hexdigest()",
+    "severity": "High",
+    "confidence": "High",
+    "reason": "真实报告。Bandit 正确识别 MD5 被用于安全摘要，复现测试要求使用 SHA-256。"
+  }
+}

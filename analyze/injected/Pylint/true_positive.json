@@ -1,0 +1,14 @@
+{
+  "1": {
+    "injected_id": "INJ-005",
+    "CWE": "CWE-772",
+    "name": "resource_leak_unclosed_file",
+    "pylint_rule": "R1732",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "64",
+    "At": "stream = open(path, encoding=\"utf-8\")",
+    "type": "refactor",
+    "message": "Consider using 'with' for resource-allocating operations",
+    "reason": "真实报告。Pylint 正确提示打开文件后未使用上下文管理器；复现测试证明文件流没有被关闭。"
+  }
+}

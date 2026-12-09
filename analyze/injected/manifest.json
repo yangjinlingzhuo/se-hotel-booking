@@ -1,0 +1,43 @@
+{
+  "created_at": "2026-12-09T22:22:00+08:00",
+  "branch": "lab4-injected-defects",
+  "baseline_commit": "ecbcb159eb5b81d5f76dc0a9efed6455010be78a",
+  "status": "injected_not_repaired",
+  "defect_count": 5,
+  "hashes": {
+    "injected_source": {
+      "path": "src/booking/analysis/injected_defects.py",
+      "sha256": "429533df090e377c07bdfb38763fb84f4c3a4acaa746228a485430a4300088a2"
+    },
+    "reference_tests": {
+      "path": "tests/test_injected_defects.py",
+      "sha256": "06571211e64931d93fd3930c5a7040b85243c9f8d564406aefc8b13a33cf634f"
+    },
+    "ground_truth": {
+      "path": "analyze/injected/ground_truth.json",
+      "sha256": "2cc0c11fc61e85e9b38d0417cbba19b99d29ce64cbd50bebc7becb3cb9f5e73a"
+    },
+    "pre_fix_tests": {
+      "path": "analyze/injected/pre-fix-pytest.xml",
+      "sha256": "adc7a8db1ed57c9bea83b908528c3e2a7c18161bd62af485185bdd051b0c1ae5",
+      "tests": 5,
+      "failures": 5
+    }
+  },
+  "completed_tools": {
+    "Bandit": {
+      "version": "1.9.4",
+      "seeded_true_positives": ["INJ-001", "INJ-002", "INJ-003"],
+      "seeded_false_negatives": ["INJ-004", "INJ-005"],
+      "unrelated_false_positive": true
+    },
+    "Pylint": {
+      "version": "4.1.5",
+      "seeded_true_positives": ["INJ-005"],
+      "seeded_false_negatives": ["INJ-001", "INJ-002", "INJ-003", "INJ-004"],
+      "unrelated_false_positive": true
+    }
+  },
+  "pending_tools": ["ChatGPT", "ESBMC"],
+  "repair_started": false
+}

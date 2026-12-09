@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="0.059" timestamp="2026-12-09T22:18:43.370785+08:00" hostname="yangjinlingzhuodeMacBook-Pro.local"><testcase classname="tests.test_injected_defects" name="test_find_display_names_parameterizes_user_input" time="0.003"><failure message="AssertionError: assert ['Alice'] == []&#10;  &#10;  Left contains one more item: 'Alice'&#10;  Use -v to get more diff">def test_find_display_names_parameterizes_user_input() -&gt; None:
+        with sqlite3.connect(":memory:") as connection:
+            connection.execute(
+                "CREATE TABLE tool_users (display_name TEXT NOT NULL)"
+            )
+            connection.execute(
+                "INSERT INTO tool_users (display_name) VALUES ('Alice')"
+            )
+            expected: list[str] = []
+    
+            actual = find_display_names(connection, "' OR '1'='1")
+    
+&gt;       assert actual == expected
+E       AssertionError: assert ['Alice'] == []
+E         
+E         Left contains one more item: 'Alice'
+E         Use -v to get more diff
+
+tests/test_injected_defects.py:32: AssertionError</failure></testcase><testcase classname="tests.test_injected_defects" name="test_copy_note_does_not_interpret_destination_as_shell" time="0.019"><failure message="AssertionError: assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-1/test_copy_note_does_not_interp0/shell-was-executed').exists">tmp_path = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-1/test_copy_note_does_not_interp0')
+
+    def test_copy_note_does_not_interpret_destination_as_shell(tmp_path) -&gt; None:
+        source = tmp_path / "note.txt"
+        source.write_text("booking note", encoding="utf-8")
+        marker = tmp_path / "shell-was-executed"
+        destination = f"{tmp_path / 'copied.txt'}; touch {marker}"
+    
+        copy_note(source, destination)
+    
+&gt;       assert not marker.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-1/test_copy_note_does_not_interp0/shell-was-executed').exists
+
+tests/test_injected_defects.py:43: AssertionError</failure></testcase><testcase classname="tests.test_injected_defects" name="test_fingerprint_secret_uses_sha256" time="0.000"><failure message="AssertionError: assert '3ef721a043d7...440707ba34e53' == 'fb06841f00e4...ebad39cdab52b'&#10;  &#10;  - fb06841f00e4e62847c6e11f71c32a138081a4702fff15de941ebad39cdab52b&#10;  + 3ef721a043d794e8740440707ba34e53">def test_fingerprint_secret_uses_sha256() -&gt; None:
+        secret = "booking-secret"
+        expected = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+    
+&gt;       assert fingerprint_secret(secret) == expected
+E       AssertionError: assert '3ef721a043d7...440707ba34e53' == 'fb06841f00e4...ebad39cdab52b'
+E         
+E         - fb06841f00e4e62847c6e11f71c32a138081a4702fff15de941ebad39cdab52b
+E         + 3ef721a043d794e8740440707ba34e53
+
+tests/test_injected_defects.py:50: AssertionError</failure></testcase><testcase classname="tests.test_injected_defects" name="test_booking_total_rejects_missing_booking" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'amount'">def test_booking_total_rejects_missing_booking() -&gt; None:
+        with pytest.raises(ValidationError):
+&gt;           booking_total(None)
+
+tests/test_injected_defects.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+booking = None
+
+    def booking_total(booking: BookingAmount | None) -&gt; int:
+        """Read a booking total; this implementation lacks a null check."""
+    
+&gt;       return booking.amount
+               ^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'amount'
+
+src/booking/analysis/injected_defects.py:58: AttributeError</failure></testcase><testcase classname="tests.test_injected_defects" name="test_read_guest_count_closes_stream" time="0.001"><failure message="assert False is True&#10; +  where False = &lt;test_injected_defects.test_read_guest_count_closes_stream.&lt;locals&gt;.TrackingStream object at 0x10588f3b0&gt;.was_closed">tmp_path = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-1/test_read_guest_count_closes_s0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1064d3ef0&gt;
+
+    def test_read_guest_count_closes_stream(tmp_path, monkeypatch) -&gt; None:
+        class TrackingStream:
+            def __init__(self) -&gt; None:
+                self.was_closed = False
+    
+            def read(self) -&gt; str:
+                return "7"
+    
+            def close(self) -&gt; None:
+                self.was_closed = True
+    
+            def __enter__(self):
+                return self
+    
+            def __exit__(self, exc_type, exc, traceback) -&gt; None:
+                self.close()
+    
+        stream = TrackingStream()
+        monkeypatch.setattr("builtins.open", lambda *args, **kwargs: stream)
+    
+        count = read_guest_count(str(tmp_path / "count.txt"))
+    
+        assert count == 7
+&gt;       assert stream.was_closed is True
+E       assert False is True
+E        +  where False = &lt;test_injected_defects.test_read_guest_count_closes_stream.&lt;locals&gt;.TrackingStream object at 0x10588f3b0&gt;.was_closed
+
+tests/test_injected_defects.py:81: AssertionError</failure></testcase></testsuite></testsuites>

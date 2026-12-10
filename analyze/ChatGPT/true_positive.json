@@ -1,0 +1,29 @@
+{
+  "1": {
+    "CWE": "CWE-840",
+    "name": "change_quote_ignores_current_order_reservation",
+    "llm_id": "LLM-001",
+    "File": "src/booking/application/changes.py",
+    "Line": "81",
+    "At": "offer = quote_room(..., new_stay, ...)",
+    "reason": "模型识别的数据流和顺序成立：改期报价发生在库存差额应用之前，本订单现有 reserved 占用会影响 quote_room 的可用房判断。该问题仍需满房场景测试确认最终业务影响。"
+  },
+  "2": {
+    "CWE": "CWE-840",
+    "name": "checked_in_agree_cancel_state_mismatch",
+    "llm_id": "LLM-002",
+    "File": "src/booking/application/exceptions.py",
+    "Line": "79",
+    "At": "if resolution is ExceptionResolution.CUSTOMER_AGREED_CANCEL:",
+    "reason": "CHECKED_IN 未被记录流程排除，但订单状态机不允许 CHECKED_IN 直接取消，且库存释放函数只处理 reserved。静态路径成立，异常记录会随事务回滚。"
+  },
+  "3": {
+    "CWE": "CWE-390",
+    "name": "broad_exception_caught",
+    "llm_id": "LLM-003",
+    "File": "src/booking/presentation/cli.py",
+    "Line": "60",
+    "At": "except Exception as error:",
+    "reason": "表现层捕获所有 Exception 且不记录异常类型或堆栈，会降低故障可诊断性。该判断与 Pylint W0718 的人工复核一致。"
+  }
+}

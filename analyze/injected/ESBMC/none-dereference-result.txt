@@ -1,0 +1,104 @@
+Target: 64-bit little-endian aarch64-unknown-macos with esbmclibc
+Parsing analyze/injected/ESBMC/injected_none_model.py
+Converting
+Generating GOTO Program
+GOTO program creation time: 0.537s
+GOTO program processing time: 0.003s
+Starting Bounded Model Checking
+Symex completed in: 0.001s (145 assignments)
+Caching time: 0.000s (removed 1 assertions)
+Slicing time: 0.001s (removed 128 assignments)
+Generated 12 VCC(s), 7 remaining after simplification (16 assignments)
+No solver specified; defaulting to bitwuzla
+Slicing time: 0.000s (removed 6 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: Incorrect alignment when accessing data object at file analyze/injected/ESBMC/injected_none_model.py line 6 column 8 function BookingAmount' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 6 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: NULL pointer at file analyze/injected/ESBMC/injected_none_model.py line 6 column 8 function BookingAmount' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 6 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: Incorrect alignment when accessing data object at file analyze/injected/ESBMC/injected_none_model.py line 6 column 8 function BookingAmount' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 5 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: invalidated dynamic object at file analyze/injected/ESBMC/injected_none_model.py line 6 column 8 function BookingAmount' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 5 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: NULL pointer at file analyze/injected/ESBMC/injected_none_model.py line 13 column 4 function booking_total' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 3 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'dereference failure: invalidated dynamic object at file analyze/injected/ESBMC/injected_none_model.py line 13 column 4 function booking_total' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.001s
+Slicing time: 0.000s (removed 3 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'uncaught exception: AttributeError at file analyze/injected/ESBMC/injected_none_model.py line 13 column 11 function booking_total' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.001s
+
+[Counterexample]
+
+
+State 1 file analyze/injected/ESBMC/injected_none_model.py line 9 column 0 thread 0
+----------------------------------------------------
+  has_booking = 0
+
+State 2 file analyze/injected/ESBMC/injected_none_model.py line 13 column 11 function booking_total thread 0
+----------------------------------------------------
+Violated property:
+  file analyze/injected/ESBMC/injected_none_model.py line 13 column 11 function booking_total
+  uncaught exception: AttributeError
+  !(c:@__ESBMC_exc_thrown && c:@__ESBMC_exc_typeid == 22)
+
+Slicing time: 0.000s (removed 3 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'uncaught exception at file analyze/injected/ESBMC/injected_none_model.py' with solver Bitwuzla 0.11.1
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.000s
+BMC program time: 0.005s
+
+** Results:
+analyze/injected/ESBMC/injected_none_model.py
+  PASSED       [global.assertion.1]                          line  0  uncaught exception
+analyze/injected/ESBMC/injected_none_model.py, function BookingAmount
+  PASSED       [BookingAmount.heap-object-out-of-bounds.1]   line  6  dereference failure: Access to object out of bounds: heap object
+  PASSED       [BookingAmount.assertion.1]                   line  6  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [BookingAmount.null-pointer-dereference.1]    line  6  dereference failure: NULL pointer
+  PASSED       [BookingAmount.invalidated-dynamic-object.1]  line  6  dereference failure: invalidated dynamic object
+analyze/injected/ESBMC/injected_none_model.py, function booking_total
+  PASSED       [booking_total.heap-object-out-of-bounds.1]   line 13  dereference failure: Access to object out of bounds: heap object
+  PASSED       [booking_total.assertion.1]                   line 13  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [booking_total.null-pointer-dereference.1]    line 13  dereference failure: NULL pointer
+  PASSED       [booking_total.invalidated-dynamic-object.1]  line 13  dereference failure: invalidated dynamic object
+  FAILED       [booking_total.assertion.2]                   line 13  uncaught exception: AttributeError
+
+** 1 of 10 properties failed, 9 passed
+Solver: Bitwuzla 0.11.1 • Decision procedure total time: 0.002s • Avg: 0.000s/property
+
+VERIFICATION FAILED

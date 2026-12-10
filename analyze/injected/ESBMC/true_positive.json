@@ -1,0 +1,16 @@
+{
+  "1": {
+    "injected_id": "INJ-004",
+    "CWE": "CWE-476",
+    "name": "none_dereference",
+    "File": "src/booking/analysis/injected_defects.py",
+    "Line": "58",
+    "At": "return booking.amount",
+    "formal_model": "analyze/injected/ESBMC/injected_none_model.py",
+    "formal_property": "uncaught exception: AttributeError",
+    "counterexample": {
+      "has_booking": false
+    },
+    "reason": "ESBMC 对 None 路径执行有界模型检查，发现 booking=None 时访问 amount 会抛出 AttributeError，与真实植入代码的控制流一致。"
+  }
+}

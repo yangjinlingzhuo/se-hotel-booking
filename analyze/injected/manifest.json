@@ -30,6 +30,22 @@
     "chatgpt_selected_findings": {
       "path": "analyze/injected/ChatGPT/selected_findings.json",
       "sha256": "fde25daeb3de1cf7edc66a85b3134d753e4dea4319e81697e1f88a9ca9458072"
+    },
+    "esbmc_contracts_model": {
+      "path": "analyze/injected/ESBMC/booking_contracts_model.py",
+      "sha256": "7993da9172da9a3af786636ac5651f773c02969440873e6449345a71c9491177"
+    },
+    "esbmc_injected_model": {
+      "path": "analyze/injected/ESBMC/injected_none_model.py",
+      "sha256": "79c382470ad39397fdebaff2b54c9a5b8e042849e8657b35f0985e1d2e233405"
+    },
+    "esbmc_contracts_result": {
+      "path": "analyze/injected/ESBMC/contracts-result.txt",
+      "sha256": "1fa7dad3587fe0d4b5bd9134fa50a1b30b5d7f63379a61e374b421340c647f0a"
+    },
+    "esbmc_none_result": {
+      "path": "analyze/injected/ESBMC/none-dereference-result.txt",
+      "sha256": "6d9655f1c0c1bb23d81422e9a2cdc7598ad4d3f1aaa49929d8092190129e064c"
     }
   },
   "completed_tools": {
@@ -58,8 +74,18 @@
       "seeded_false_negatives": [],
       "project_context_false_positive_count": 1,
       "additional_candidate_count": 3
+    },
+    "ESBMC": {
+      "version": "8.8.0",
+      "solver": "Bitwuzla 0.11.1",
+      "shared_contracts_passed": 11,
+      "shared_contracts_failed": 0,
+      "seeded_true_positives": ["INJ-004"],
+      "not_modeled": ["INJ-001", "INJ-002", "INJ-003", "INJ-005"],
+      "injected_properties_passed": 9,
+      "injected_properties_failed": 1
     }
   },
-  "pending_tools": ["ESBMC"],
+  "pending_tools": [],
   "repair_started": false
 }

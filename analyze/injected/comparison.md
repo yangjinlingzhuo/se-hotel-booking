@@ -5,8 +5,8 @@
 - 分支：`lab4-injected-defects`
 - 基线提交：`ecbcb159eb5b81d5f76dc0a9efed6455010be78a`
 - 缺陷状态：已植入，尚未修复
-- 已运行工具：Bandit 1.9.4、Pylint 4.1.5、Composer 2.5
-- 待运行工具：形式化验证
+- 已运行工具：Bandit 1.9.4、Pylint 4.1.5、Composer 2.5、ESBMC 8.8.0
+- 待运行工具：无
 
 ## Ground truth
 
@@ -83,6 +83,19 @@ Composer 2.5 的原始审查报告包含 9 条结果。按实验“每个工具�
 
 Composer 2.5 能结合类型标注、资源生命周期和业务状态机发现植入缺陷。其代价是原始报告超过 5 条，并包含一条未建立完整不可信输入路径的保守扩展。
 
+## ESBMC 结果
+
+ESBMC 使用有限范围的 Python 模型验证核心契约：
+
+| 验证对象 | 性质数 | 通过 | 失败 |
+|---|---:|---:|---:|
+| 日期区间与库存守恒契约 | 11 | 11 | 0 |
+| None 预订解引用模型 | 10 | 9 | 1 |
+
+None 模型的失败性质是 `uncaught exception: AttributeError`，反例为 `has_booking = 0`，对应植入缺陷 `INJ-004`。
+
+SQL 注入、命令注入、MD5 和文件资源泄漏依赖 SQLite、操作系统或第三方库语义，没有转换为 ESBMC 模型，因此不能据此认定 ESBMC 漏报，只能说明它们不在本次形式化模型范围内。
+
 ## 当前结论
 
 | 工具 | 真报植入缺陷 | 漏报植入缺陷 | 明显误报 |
@@ -90,8 +103,9 @@ Composer 2.5 能结合类型标注、资源生命周期和业务状态机发现�
 | Bandit | 3 | 2 | 1 |
 | Pylint | 1 | 4 | 1 |
 | Composer 2.5 | 5 | 0 | 1 |
+| ESBMC | 1 | 未验证范围 4 | 0 |
 
-当前结果已经比较了 Bandit、Pylint 和 Composer 2.5。形式化验证必须在同一个未修复版本上运行，之后才能形成完整工具对比。
+三种分析类别均已完成注入版本验证。ESBMC 发现 None 缺陷，但只适用于转换后的纯逻辑模型；其余 4 个缺陷需要其他分析手段覆盖。
 
 ## 证据
 
@@ -105,3 +119,6 @@ Composer 2.5 能结合类型标注、资源生命周期和业务状态机发现�
 - `ChatGPT/selected_findings.json`：按实验限额选出的 5 条结果。
 - `ChatGPT/true_positive.json`、`ChatGPT/false_positive.json`：大模型结果的人工判定。
 - `ChatGPT/additional_findings.json`：超出 5 个名额的额外候选。
+- `ESBMC/booking_contracts_model.py`、`ESBMC/contracts-result.txt`：共享业务契约的形式化验证。
+- `ESBMC/injected_none_model.py`、`ESBMC/none-dereference-result.txt`：None 解引用的反例。
+- `ESBMC/true_positive.json`、`ESBMC/false_positive.json`：形式化验证的人工判定。

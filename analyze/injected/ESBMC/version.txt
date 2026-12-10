@@ -1,0 +1,3 @@
+ESBMC version 8.8.0 64-bit aarch64 macos
+Python interpreter: /Users/yangjinlingzhuo/miniconda3/bin/python3.12
+SMT solver: Bitwuzla 0.11.1

@@ -40,6 +40,8 @@ class Money:
             )
         except (InvalidOperation, TypeError, ValueError) as error:
             raise ValidationError("amount must be a decimal number") from error
+        if not normalized.is_finite():
+            raise ValidationError("amount must be finite")
         if normalized < 0:
             raise ValidationError("amount must not be negative")
         currency = self.currency.strip().upper()

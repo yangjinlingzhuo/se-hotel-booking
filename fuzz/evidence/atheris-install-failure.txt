@@ -1,0 +1,17 @@
+Atheris fallback record
+
+Command:
+.venv/bin/python -m pip install atheris
+
+Atheris version attempted: 3.0.0
+Result: FAILED
+Reason:
+Failed to find libFuzzer; Apple Clang does not include libFuzzer.
+
+Environment:
+macOS arm64
+Python 3.12.9
+venv Python: /Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/.venv/bin/python
+
+Alternative:
+Hypothesis 6.170.36 was installed and used for property-based fuzzing.

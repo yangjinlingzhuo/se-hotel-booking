@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.778" timestamp="2026-12-10T13:32:54.905718+08:00" hostname="yangjinlingzhuodeMacBook-Pro.local"><properties><property name="hypothesis-statistics-fuzz/test_money_properties.py::test_non_finite_amounts_raise_validation_error" value="ZnV6ei90ZXN0X21vbmV5X3Byb3BlcnRpZXMucHk6OnRlc3Rfbm9uX2Zpbml0ZV9hbW91bnRzX3JhaXNlX3ZhbGlkYXRpb25fZXJyb3I6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgwLjAxIHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDAtMyBtcywgb2Ygd2hpY2ggfiAwLTMgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDggcGFzc2luZywgMiBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gRm91bmQgMSBkaXN0aW5jdCBlcnJvciBpbiB0aGlzIHBoYXNlCgogIC0gZHVyaW5nIHNocmluayBwaGFzZSAoMC4wMSBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAwLTEgbXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAyIHBhc3NpbmcsIDEgZmFpbGluZywgYW5kIDIgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIFRyaWVkIDUgc2hyaW5rcyBvZiB3aGljaCAwIHdlcmUgc3VjY2Vzc2Z1bAoKICAtIFN0b3BwZWQgYmVjYXVzZSBub3RoaW5nIGxlZnQgdG8gZG8=" /></properties><testcase classname="fuzz.test_money_properties" name="test_non_finite_amounts_raise_validation_error" time="0.050"><failure message="decimal.InvalidOperation: [&lt;class 'decimal.InvalidOperation'&gt;]&#10;Failing test case: test_non_finite_amounts_raise_validation_error(&#10;    amount=Decimal('NaN'),&#10;)&#10;Explanation:&#10;    These lines were always and only run by failing test cases:&#10;        /Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/src/booking/domain/values.py:43">@settings(max_examples=300, deadline=None)
+&gt;   @given(amount=st.decimals(allow_nan=True, allow_infinity=True, places=None))
+                   ^^^
+
+fuzz/test_money_properties.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fuzz/test_money_properties.py:19: in test_non_finite_amounts_raise_validation_error
+    Money(amount)
+&lt;string&gt;:5: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Money(amount=Decimal('NaN'), currency='CNY')
+
+    def __post_init__(self) -&gt; None:
+        try:
+            normalized = Decimal(self.amount).quantize(
+                CENT, rounding=ROUND_HALF_UP
+            )
+        except (InvalidOperation, TypeError, ValueError) as error:
+            raise ValidationError("amount must be a decimal number") from error
+&gt;       if normalized &lt; 0:
+           ^^^^^^^^^^^^^^
+E       decimal.InvalidOperation: [&lt;class 'decimal.InvalidOperation'&gt;]
+E       Failing test case: test_non_finite_amounts_raise_validation_error(
+E           amount=Decimal('NaN'),
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /Users/yangjinlingzhuo/Downloads/软件工程/se-hotel-booking/src/booking/domain/values.py:43
+
+src/booking/domain/values.py:43: InvalidOperation</failure></testcase></testsuite></testsuites>

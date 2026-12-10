@@ -64,6 +64,15 @@ class ExceptionService:
                 raise InvalidStateTransition(
                     "a terminated order cannot receive a new exception"
                 )
+            if (
+                order.status is OrderStatus.CHECKED_IN
+                and resolution
+                is ExceptionResolution.CUSTOMER_AGREED_CANCEL
+            ):
+                raise InvalidStateTransition(
+                    "checked-in orders cannot use ordinary agreed "
+                    "cancellation"
+                )
             record = OrderException(
                 exception_id=self._ids.new_id(),
                 order_id=order.order_id,

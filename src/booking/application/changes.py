@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, datetime
 
 from booking.application.audit import AuditService
@@ -88,6 +89,7 @@ class ChangeService:
                 prices=unit.prices,
                 closures=unit.closures,
                 at=now,
+                reserved_credit=self._reserved_credit(order),
             )
             if offer.total_price != command.expected_total:
                 raise PriceChanged("the current change quote has changed")
@@ -153,6 +155,7 @@ class ChangeService:
                 prices=unit.prices,
                 closures=unit.closures,
                 at=now,
+                reserved_credit=self._reserved_credit(order),
             )
             if offer.total_price != request.quoted_price:
                 raise PriceChanged("change quote is no longer current")
@@ -312,6 +315,22 @@ class ChangeService:
         else:
             inventory.release_reserved(-delta)
         inventories.upsert(inventory)
+
+    @staticmethod
+    def _reserved_credit(
+        order: Order,
+    ) -> Callable[[str, date], int]:
+        old_stay = order.stay
+
+        def credit(room_type_id: str, business_date: date) -> int:
+            if (
+                room_type_id == order.room_type_id
+                and old_stay.contains(business_date)
+            ):
+                return order.room_count
+            return 0
+
+        return credit
 
     @staticmethod
     def _get_order(repository: OrderRepository, order_id: str) -> Order:

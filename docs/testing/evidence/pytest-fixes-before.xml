@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.239" timestamp="2026-12-10T13:46:07.081967+08:00" hostname="yangjinlingzhuodeMacBook-Pro.local"><testcase classname="tests.test_baseline_defect_fixes" name="test_overlapping_change_counts_current_reservation_as_reusable" time="0.104"><failure message="booking.domain.errors.InventoryConflict: the room type is unavailable for the full stay">tmp_path = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-7/test_overlapping_change_counts0')
+
+    def test_overlapping_change_counts_current_reservation_as_reusable(
+        tmp_path,
+    ) -&gt; None:
+        harness = build_harness(tmp_path)
+        offer = next(
+            item
+            for item in make_search(harness)
+            if item.room_type_id == harness.room_id
+        )
+        order = harness.booking.create_order(
+            harness.customer,
+            BookingCommand(
+                request_id="full-stay",
+                room_type_id=offer.room_type_id,
+                check_in=date(2026, 12, 1),
+                check_out=date(2026, 12, 3),
+                guests=6,
+                room_count=3,
+                contact_name=harness.customer.name,
+                contact_phone=harness.customer.phone,
+                expected_total=offer.total_price * 3,
+            ),
+        )
+    
+&gt;       request = harness.changes.create_request(
+            harness.customer,
+            ChangeCommand(
+                request_id="overlap-change",
+                order_id=order.order_id,
+                new_room_type_id=order.room_type_id,
+                new_check_in=date(2026, 12, 2),
+                new_check_out=date(2026, 12, 4),
+                new_room_count=3,
+                expected_total=Money(Decimal("2400")),
+            ),
+        )
+
+tests/test_baseline_defect_fixes.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/booking/application/changes.py:81: in create_request
+    offer = quote_room(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+hotel = Hotel(hotel_id='id-1', name='山吹庵', city='杭州', address='青芝坞 1 号', phone='0571-10000000', status=&lt;HotelStatus.ACTIVE: 'A...datetime.time(15, 0), check_out_time=datetime.time(12, 0), check_in_out_rules='入住 15:00，退房 12:00', suspended_reason='')
+room_type = RoomType(room_type_id='id-3', hotel_id='id-1', name='山景双床房', bed_type='双床', capacity=2, facilities=('温泉', '早餐'), images=(), status=&lt;RoomTypeStatus.ACTIVE: 'ACTIVE'&gt;)
+stay = DateRange(check_in=datetime.date(2026, 12, 2), check_out=datetime.date(2026, 12, 4))
+guests = 6, room_count = 3
+inventory = &lt;booking.infrastructure.repositories.SqliteInventoryRepository object at 0x102341f40&gt;
+prices = &lt;booking.infrastructure.repositories.SqlitePriceRepository object at 0x1023421e0&gt;
+closures = &lt;booking.infrastructure.repositories.SqliteHotelClosureRepository object at 0x102342540&gt;
+at = datetime.datetime(2026, 11, 29, 5, 0, tzinfo=datetime.timezone.utc)
+enforce_booking_window = True
+
+    def quote_room(
+        hotel: Hotel,
+        room_type: RoomType,
+        stay: DateRange,
+        *,
+        guests: int,
+        room_count: int,
+        inventory: InventoryRepository,
+        prices: PriceRepository,
+        closures: HotelClosureRepository | None = None,
+        at: datetime | None = None,
+        enforce_booking_window: bool = True,
+    ) -&gt; RoomOffer:
+        """Validate all stay nights and build a frozen-price offer."""
+    
+        if not isinstance(guests, int) or guests &lt;= 0:
+            raise ValueError("guests must be a positive integer")
+        if not isinstance(room_count, int) or room_count &lt;= 0:
+            raise ValueError("room_count must be a positive integer")
+        if enforce_booking_window:
+            validate_new_booking_time(stay, at or utc_now())
+        if not hotel.is_bookable or not room_type.is_bookable:
+            raise NotFoundError("hotel or room type is not bookable")
+        if closures is not None and closures.overlaps(
+            hotel.hotel_id,
+            stay.check_in,
+            stay.check_out,
+        ):
+            raise InventoryConflict("hotel is closed for one or more stay nights")
+        if room_type.capacity * room_count &lt; guests:
+            raise InventoryConflict("selected room count cannot host all guests")
+    
+        inventory_rows = inventory.list_range(
+            room_type.room_type_id,
+            stay.check_in,
+            stay.check_out,
+        )
+        price_rows = prices.list_range(
+            room_type.room_type_id,
+            stay.check_in,
+            stay.check_out,
+        )
+        if len(inventory_rows) != stay.night_count:
+            raise InventoryConflict("inventory is missing for one or more nights")
+        if len(price_rows) != stay.night_count:
+            raise InventoryConflict("price is missing for one or more nights")
+        if any(row.available &lt; room_count for row in inventory_rows):
+&gt;           raise InventoryConflict(
+                "the room type is unavailable for the full stay"
+            )
+E           booking.domain.errors.InventoryConflict: the room type is unavailable for the full stay
+
+src/booking/application/quoting.py:68: InventoryConflict</failure></testcase><testcase classname="tests.test_baseline_defect_fixes" name="test_checked_in_order_rejects_ordinary_agreed_cancel" time="0.098"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'checked-in'&#10;  Actual message: 'cannot apply CANCEL to order in CHECKED_IN state'">tmp_path = PosixPath('/private/var/folders/bq/_8r8zq4933l86d360_v8r2yw0000gn/T/pytest-of-yangjinlingzhuo/pytest-7/test_checked_in_order_rejects_0')
+
+    def test_checked_in_order_rejects_ordinary_agreed_cancel(
+        tmp_path,
+    ) -&gt; None:
+        harness = build_harness(tmp_path)
+        offer = next(
+            item
+            for item in make_search(harness)
+            if item.room_type_id == harness.room_id
+        )
+        order = harness.booking.create_order(
+            harness.customer,
+            BookingCommand(
+                request_id="checked-in-cancel",
+                room_type_id=offer.room_type_id,
+                check_in=date(2026, 12, 1),
+                check_out=date(2026, 12, 3),
+                guests=2,
+                room_count=1,
+                contact_name=harness.customer.name,
+                contact_phone=harness.customer.phone,
+                expected_total=offer.total_price,
+            ),
+        )
+        harness.fulfillment.confirm_order(harness.staff, order.order_id)
+        harness.clock.current = datetime(
+            2026,
+            12,
+            1,
+            8,
+            tzinfo=timezone.utc,
+        )
+        harness.fulfillment.check_in(harness.staff, order.order_id)
+    
+&gt;       with pytest.raises(InvalidStateTransition, match="checked-in"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'checked-in'
+E         Actual message: 'cannot apply CANCEL to order in CHECKED_IN state'
+
+tests/test_baseline_defect_fixes.py:107: AssertionError</failure></testcase></testsuite></testsuites>

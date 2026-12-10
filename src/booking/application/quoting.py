@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from collections.abc import Callable
+from datetime import date, datetime
 
 from booking.application.dto import NightlyOffer, RoomOffer
 from booking.application.errors import NotFoundError
@@ -14,6 +15,7 @@ from booking.application.ports import (
 from booking.application.time_rules import validate_new_booking_time
 from booking.domain.errors import InventoryConflict
 from booking.domain.hotel import Hotel
+from booking.domain.inventory import DailyInventory
 from booking.domain.room_type import RoomType
 from booking.domain.values import DateRange, Money, utc_now
 
@@ -30,6 +32,7 @@ def quote_room(
     closures: HotelClosureRepository | None = None,
     at: datetime | None = None,
     enforce_booking_window: bool = True,
+    reserved_credit: Callable[[str, date], int] | None = None,
 ) -> RoomOffer:
     """Validate all stay nights and build a frozen-price offer."""
 
@@ -64,7 +67,17 @@ def quote_room(
         raise InventoryConflict("inventory is missing for one or more nights")
     if len(price_rows) != stay.night_count:
         raise InventoryConflict("price is missing for one or more nights")
-    if any(row.available < room_count for row in inventory_rows):
+    def available_rooms(row: DailyInventory) -> int:
+        credit = 0
+        if reserved_credit is not None:
+            credit = reserved_credit(
+                row.room_type_id,
+                row.business_date,
+            )
+        return row.available + credit
+
+    availability = tuple(available_rooms(row) for row in inventory_rows)
+    if any(available < room_count for available in availability):
         raise InventoryConflict(
             "the room type is unavailable for the full stay"
         )
@@ -86,7 +99,7 @@ def quote_room(
         bed_type=room_type.bed_type,
         capacity=room_type.capacity,
         room_count=room_count,
-        available_rooms=min(row.available for row in inventory_rows),
+        available_rooms=min(availability),
         nightly_prices=nightly,
         total_price=total,
     )

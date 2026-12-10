@@ -40,6 +40,16 @@
       "true_positive_sha256": "fbfe98917bc24f1785a71bf27f618eb9c56632a432b3bd3662404171976c9b34",
       "false_positive": "analyze/ChatGPT/false_positive.json",
       "false_positive_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "esbmc": {
+      "version": "8.8.0",
+      "model": "analyze/ESBMC/booking_contracts_model.py",
+      "model_sha256": "7993da9172da9a3af786636ac5651f773c02969440873e6449345a71c9491177",
+      "result": "analyze/ESBMC/contracts-result.txt",
+      "result_sha256": "2511c5f734ddce9d1c8092e8a046b6bf963d291420cf3b733cf64c23332ce845",
+      "properties": 11,
+      "passed": 11,
+      "failed": 0
     }
   }
 }

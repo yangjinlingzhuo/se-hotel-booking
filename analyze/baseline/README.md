@@ -17,4 +17,4 @@
 - `pytest.xml`：缺陷植入前的 90 个测试结果。
 - `coverage.json`：缺陷植入前的覆盖率原始数据。
 
-植入前的静态扫描结果保存在 `analyze/Bandit/` 和 `analyze/Pylint/`，Composer 2.5 的正常版本结果保存在 `analyze/ChatGPT/`。植入后的扫描结果单独保存在 `analyze/injected/`，不会覆盖干净基线。
+植入前的静态扫描结果保存在 `analyze/Bandit/` 和 `analyze/Pylint/`，Composer 2.5 的正常版本结果保存在 `analyze/ChatGPT/`，ESBMC 正常版本结果保存在 `analyze/ESBMC/`。植入后的扫描结果单独保存在 `analyze/injected/`，不会覆盖干净基线。

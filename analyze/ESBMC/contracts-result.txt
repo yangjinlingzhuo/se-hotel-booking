@@ -1,0 +1,46 @@
+Target: 64-bit little-endian aarch64-unknown-macos with esbmclibc
+Parsing analyze/ESBMC/booking_contracts_model.py
+Converting
+Generating GOTO Program
+GOTO program creation time: 0.741s
+GOTO program processing time: 0.003s
+Starting Bounded Model Checking
+Unwinding loop 1 iteration 1   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 2   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 3   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 4   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 5   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 6   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 7   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 8   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 9   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Unwinding loop 1 iteration 10   file analyze/ESBMC/booking_contracts_model.py line 41 column 10 function verify_booking_contracts
+Symex completed in: 0.005s (282 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 166 assignments)
+Generated 11 VCC(s), 9 remaining after simplification (116 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.001s
+Solving with solver Bitwuzla 0.11.1
+Runtime decision procedure: 0.020s
+BMC program time: 0.030s
+
+** Results:
+analyze/ESBMC/booking_contracts_model.py
+  PASSED       [global.assertion.1]                     line  0  uncaught exception
+analyze/ESBMC/booking_contracts_model.py, function verify_booking_contracts
+  PASSED       [verify_booking_contracts.assertion.1]   line 41  uncaught exception: IndexError
+  PASSED       [verify_booking_contracts.assertion.2]   line 50  assertion (signed int)py:analyze/ESBMC/booking_contracts_model.py@F@verify_booking_contracts@__assert_temp == 1
+  PASSED       [verify_booking_contracts.assertion.3]   line 51  assertion !return_value$_verify_booking_contracts@F@date_contains$1
+  PASSED       [verify_booking_contracts.assertion.4]   line 52  assertion (signed int)return_value$_verify_booking_contracts@F@date_contains$2 == ((signed int)(first_start <= day && day < first_end))
+  PASSED       [verify_booking_contracts.assertion.5]   line 68  assertion (signed int)overlap == (signed int)reverse_overlap
+  PASSED       [verify_booking_contracts.assertion.6]   line 71  assertion available >= 0
+  PASSED       [verify_booking_contracts.assertion.7]   line 72  assertion available == capacity - (blocked + reserved + occupied)
+  PASSED       [verify_booking_contracts.assertion.8]   line 77  assertion new_used <= capacity
+  PASSED       [verify_booking_contracts.assertion.9]   line 78  assertion capacity - new_used == available - count
+  PASSED       [verify_booking_contracts.assertion.10]  line 83  assertion new_used <= capacity
+
+** 0 of 11 properties failed, 11 passed
+
+VERIFICATION SUCCESSFUL

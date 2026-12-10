@@ -1,0 +1,25 @@
+{
+  "1": {
+    "CWE": "N/A",
+    "name": "attribute-defined-outside-init",
+    "message_id": "W0201",
+    "File": "src/booking/infrastructure/unit_of_work.py",
+    "Line": "35",
+    "At": "self.users = SqliteUserRepository(connection)",
+    "type": "warning",
+    "report_count": 10,
+    "affected_lines": [35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
+    "reason": "真实警告，属于可维护性缺陷。十个仓储属性只在 __enter__ 中创建，__init__ 中没有声明。正常上下文用法不会触发错误，但在进入 with 之前访问这些属性会产生 AttributeError，对象接口在生命周期的不同阶段不一致。"
+  },
+  "2": {
+    "CWE": "N/A",
+    "name": "broad-exception-caught",
+    "message_id": "W0718",
+    "File": "src/booking/presentation/cli.py",
+    "Line": "60",
+    "At": "except Exception as error:",
+    "type": "warning",
+    "report_count": 1,
+    "reason": "真实警告。命令行保留统一错误边界可以避免一次输入错误终止整个 shell，但捕获所有 Exception 也会把编程错误和系统错误当成普通输入错误处理，降低故障可诊断性。应优先捕获已定义的业务异常。"
+  }
+}

@@ -1,0 +1,25 @@
+************* Module booking.infrastructure.unit_of_work
+src/booking/infrastructure/unit_of_work.py:35:8: W0201: Attribute 'users' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:36:8: W0201: Attribute 'hotels' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:37:8: W0201: Attribute 'room_types' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:38:8: W0201: Attribute 'inventory' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:39:8: W0201: Attribute 'closures' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:40:8: W0201: Attribute 'prices' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:41:8: W0201: Attribute 'orders' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:42:8: W0201: Attribute 'change_requests' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:43:8: W0201: Attribute 'logs' defined outside __init__ (attribute-defined-outside-init)
+src/booking/infrastructure/unit_of_work.py:44:8: W0201: Attribute 'exceptions' defined outside __init__ (attribute-defined-outside-init)
+************* Module booking.presentation.cli
+src/booking/presentation/cli.py:60:15: W0718: Catching too general exception Exception (broad-exception-caught)
+src/booking/presentation/cli.py:91:24: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:114:24: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:191:24: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:302:25: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:759:31: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:766:32: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:773:22: W0613: Unused argument 'line' (unused-argument)
+src/booking/presentation/cli.py:784:21: W0613: Unused argument 'line' (unused-argument)
+
+------------------------------------------------------------------
+Your code has been rated at 9.93/10 (previous run: 9.93/10, +0.00)
+

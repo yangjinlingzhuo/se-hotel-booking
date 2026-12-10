@@ -1,0 +1,14 @@
+{
+  "1": {
+    "CWE": "N/A",
+    "name": "unused-argument",
+    "message_id": "W0613",
+    "File": "src/booking/presentation/cli.py",
+    "Line": "91",
+    "At": "def do_whoami(self, line: str) -> None:",
+    "type": "warning",
+    "report_count": 8,
+    "affected_lines": [91, 114, 191, 302, 759, 766, 773, 784],
+    "reason": "误报。这些方法由 Python 标准库 cmd.Cmd 作为 do_* 命令回调调用，框架固定传入 line 参数。部分命令不读取命令文本，但参数不能从方法签名中删除，因此不属于实际缺陷。"
+  }
+}

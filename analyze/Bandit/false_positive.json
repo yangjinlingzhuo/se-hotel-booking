@@ -1,0 +1,12 @@
+{
+  "1": {
+    "CWE": "CWE-89",
+    "name": "hardcoded_sql_expressions",
+    "File": "src/booking/infrastructure/repositories.py",
+    "Line": "1006",
+    "At": "rows = self._connection.execute(f\"\"\"SELECT logs.* FROM operation_logs AS logs {joins} WHERE {where} ORDER BY logs.created_at DESC\"\"\", tuple(values))",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "reason": "误报。joins 只可能是空字符串或代码中固定写出的 JOIN 子句；where 由固定 SQL 片段通过 AND 连接；所有外部筛选值均放入 values，并通过 sqlite3 的 ? 占位符绑定。"
+  }
+}
